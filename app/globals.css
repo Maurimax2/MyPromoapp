@@ -40,6 +40,10 @@
   /* The bar and the home bar under it, on a phone that has one. Every screen
      that keeps room for the bar asks for this, so it is said once. */
   --nav-h: calc(76px + env(safe-area-inset-bottom, 0px));
+  --right: #15803D;
+  --right-bg: #E9F7EE;
+  --wrong: #B91C1C;
+  --wrong-bg: #FDECEC;
 }
 
 /* Dark, chosen per phone (components/ThemeToggle.js, cookie mp-theme). The
@@ -649,12 +653,9 @@ button.pill:active { transform: scale(.94); }
    separate from the brand accent.
    ============================================================ */
 
-:root {
-  --right: #15803D;
-  --right-bg: #E9F7EE;
-  --wrong: #B91C1C;
-  --wrong-bg: #FDECEC;
-}
+/* --right, --wrong and their backgrounds are with the other tokens at the
+   top: declared here, after the dark set, they won over it and a right
+   answer in dark mode was white text on a pale green. */
 
 .quiz-bar { height: 5px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .quiz-bar-fill { height: 100%; background: var(--clay); transition: width .25s ease; }
