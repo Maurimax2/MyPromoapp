@@ -35,8 +35,10 @@ import { GROUPS_OF_LAYER, PLANCHES } from '@/lib/anatomy/planches';
 import { studied } from '@/lib/streak';
 import { createStage } from '@/lib/anatomy/stage';
 import {
-  SETS, BODY, TINT, THIN, BODY_SECTIONS, SIDE, fullName, fold,
+  SETS, BODY, TINT, THIN, BODY_SECTIONS, SIDE, fullName, fold, universalOf, palmerOf,
 } from '@/lib/anatomy/body';
+
+import { PARTS } from '@/lib/anatomy/program';
 
 const QUIZ_LENGTH = 10;
 // The three planes, by the axis across them. Their names are anatomy, so French.
@@ -91,7 +93,7 @@ function inLesson(L, item, layer) {
   return item.c.every((v, i) => v >= lo[i] - 0.005 && v <= hi[i] + 0.005);
 }
 
-export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = false, lesson = null }) {
+export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = false, lesson = null, program = null }) {
   const t = useT();
   // Which body: the whole one, or the female pelvis. Everything that differs
   // between them — files, systems, ready views, regions — comes from here.
@@ -124,7 +126,15 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
   });
   const [index, setIndex] = useState(null);
   const [error, setError] = useState('');
-  const [region, setRegion] = useState(S.home);
+  // What the student's year is on (lib/anatomy/program.js): the body cut down
+  // to it, until «Corps entier» is chosen.
+  const homeId = program?.parts[0] || S.home;
+  const partOf = (id) => (program && program.parts.includes(id) ? PARTS[id] : null);
+  const [region, setRegion] = useState(homeId);
+  const [view, setView] = useState(program ? PARTS[homeId].views[0] : null);
+  const partRef = useRef(null);
+  const part = partOf(region);
+  partRef.current = part;
   const [whole, setWhole] = useState(false);          // a lesson shown in the whole body
   const [cut, setCut] = useState(null);               // { axis, at: 0..1 across the scene, flip }
   const [panel, setPanel] = useState(openQuiz ? 'quiz' : null);   // layers | search | quiz | planches | null
@@ -155,7 +165,8 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
     if (!el) return undefined;
     const st = createStage(el, {
       root: ROOT, depth: DEPTH,
-      member: (item, layer) => inLesson(lessonRef.current, item, layer),
+      member: (item, layer) => (partRef.current
+        ? !!item.c && partRef.current.test(item, layer) : inLesson(lessonRef.current, item, layer)),
     });
     api.current = st;
     // `?debug3d` in the address hands the stage to the browser console (and
@@ -193,6 +204,7 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
   const home = useCallback((ix = index, cut = false) => {
     if (!ix || !api.current) return;
     if (L?.box && !whole) api.current.frame(L.aim, L.from || [0, 0.05, 1], cut);
+    else if (partRef.current) api.current.frame(partRef.current.box, partRef.current.from, cut);
     else api.current.frame(ix.regions[S.home] || ix.regions.corps, L?.from || [0, 0.05, 1], cut);
   }, [index, L, whole, S.home]);
 
@@ -202,7 +214,7 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
       if (!alive) return;
       setIndex(ix);
       if (!L?.layers) {
-        const first = start || S.start;
+        const first = start || (program ? PARTS[homeId].views[0] : S.start);
         const view = first && VIEWS.find((v) => v.id === first);
         if (view) applyView(view, false);
         else ensure(LAYERS.find((l) => l.on)?.id || LAYERS[0].id);
@@ -231,9 +243,10 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
   }, [quiz]);
 
   useEffect(() => {
+    api.current?.regroup();
     api.current?.setSolid((layer) => (state[layer]?.see ?? 1) >= 0.5 && !(ins && layer === 'muscles'));
     api.current?.paint({ layers: state, hidden, picked, alone, follow, marks, whole, ins: ins?.ids || null });
-  }, [state, hidden, picked, alone, follow, marks, whole, ins]);
+  }, [state, hidden, picked, alone, follow, marks, whole, ins, part]);
 
   // Whatever sheet is open over the bottom of the canvas, the model moves up
   // out of its way — once per sheet, not on every keystroke: a search list
@@ -258,7 +271,7 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
   // A plane through the scene — the lesson's part of the body, or the region
   // looked at — slid along its axis. Choosing a plane turns the model to face
   // the cut; sliding does not move the camera.
-  const cutBox = L?.box && !whole ? L.box : (index?.regions?.[region] || index?.regions?.corps || null);
+  const cutBox = L?.box && !whole ? L.box : part ? part.box : (index?.regions?.[region] || index?.regions?.corps || null);
   useEffect(() => {
     if (!api.current) return;
     if (!cut || !cutBox) { api.current.setCut(null); return; }
@@ -447,6 +460,7 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
 
   // ---------------------------------------------------------------- views
   function applyView(view, keepPick = true) {
+    setView(view.id);
     setState((p) => {
       const next = { ...p };
       for (const l of LAYERS) {
@@ -461,6 +475,14 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
 
   const goRegion = (id) => {
     setRegion(id);
+    const to = partOf(id);
+    if (to) {
+      // The systems offered change with the part: one it has not falls back to its first.
+      if (!to.views.includes(view)) applyView(VIEWS.find((v) => v.id === to.views[0]));
+      setPicked(null); setAlone(false);
+      api.current?.frame(to.box, to.from);
+      return;
+    }
     const box = index?.regions?.[id];
     // A limb is looked at from the front and a little to its side.
     const from = id === 'membre-sup' || id === 'membre-inf' ? [0.45, 0.05, 1] : [0, 0.05, 1];
@@ -480,7 +502,7 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
       const o = opening();
       setState((p) => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, { ...v, ...o[k] }])));
     } else {
-      const first = start || S.start;
+      const first = start || (program ? PARTS[homeId].views[0] : S.start);
       applyView(VIEWS.find((v) => v.id === first) || VIEWS[0]);
     }
     setWhole(false);
@@ -491,7 +513,7 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
       }
       // What the lesson opens with taken off goes back off.
       if (L.drop) setHidden([...items.current.values()].filter((e) => L.drop.test(e.item.n)).map((e) => e.item.id));
-    } else goRegion(S.home);
+    } else goRegion(homeId);
   };
 
   // --------------------------------------------------------------- search
@@ -511,7 +533,8 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
     const ws = q.split(/\s+/);
     const hits = catalogue
       .filter((i) => whole || inLesson(L, i, i.layer))
-      .filter((i) => { const n = fold(i.n); return ws.every((w) => n.includes(w)); });
+      // A tooth answers to its number as well as its name: «36», «molaire 36».
+      .filter((i) => { const n = fold(i.f ? `${i.f} ${i.n}` : i.n); return ws.every((w) => n.includes(w)); });
     if (!L?.layers) return hits.slice(0, 60);
     // In a lesson, what the lesson shows comes first, and a name another
     // system also has is not offered twice: the ear lesson's stapes is the
@@ -528,6 +551,8 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
 
   const jumpTo = async (hit) => {
     setPanel(null);
+    // Found outside the part being looked at: the whole body comes back.
+    if (part && !(hit.c && part.test(hit.layer === 'reperes' ? { ...hit, n: hit.bone } : hit, hit.layer))) setRegion('corps');
     if (hit.layer === 'reperes') {
       // A landmark: its bone picked, its dots on, the camera on the point.
       if (!state.squelette.on) setState((p) => ({ ...p, squelette: { ...p.squelette, on: true, see: Math.max(p.squelette.see, 0.8) } }));
@@ -562,7 +587,7 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
   quizRef.current = quiz;
   const quizLayers = (L?.quiz || OFFERED.map((l) => l.id)).filter((id) => layerOf(id) && !NOT_QUIZZED.has(id));
   const [setup, setSetup] = useState(() => ({
-    layer: quizLayers.includes(S.quizLayer) ? S.quizLayer : quizLayers[0], region: S.all, mode: 'find',
+    layer: quizLayers.includes(S.quizLayer) ? S.quizLayer : quizLayers[0], region: program ? homeId : S.all, mode: 'find',
   }));
 
   const poolFor = (layer, reg) => {
@@ -571,7 +596,7 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
     for (const { item, layer: l } of items.current.values()) {
       if (l !== layer) continue;
       if (L) { if (!whole && !inLesson(L, item, l)) continue; }
-      else if (reg !== S.all && item.r !== reg) continue;
+      else if (partOf(reg) ? !item.c || !partOf(reg).test(item, l) : reg !== S.all && item.r !== reg) continue;
       if (seenNames.has(item.n)) continue;
       seenNames.add(item.n);
       out.push(item);
@@ -648,6 +673,9 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
   const extraCredit = credits.map(([c, licence]) => (
     <span key={c}> · {licence ? <a href={licence} target="_blank" rel="noreferrer">{c}</a> : c}</span>
   ));
+  // A year's own parts first; the rest of the body once «Corps entier» is chosen.
+  const CHIPS = !program ? REGIONS : [...program.parts.map((id) => ({ id, name: PARTS[id].name })),
+    ...(part ? REGIONS.slice(0, 1) : REGIONS.filter((r) => !program.parts.includes(r.id)))];
   const toggle = (id) => setPanel((x) => (x === id ? null : id));
   const canInsert = set === 'corps' && p && (pLayer === 'squelette' || pLayer === 'muscles') && p.k !== 'tooth';
 
@@ -659,9 +687,17 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
           A lesson has its own place and needs none of them. */}
       {!quiz && !L && (
         <div className="bd-regions" role="tablist" aria-label={t('المناطق')}>
-          {REGIONS.map((r) => (
+          {CHIPS.map((r) => (
             <button key={r.id} role="tab" aria-selected={region === r.id} data-on={region === r.id}
               onClick={() => goRegion(r.id)} dir="ltr">{r.name}</button>
+          ))}
+        </div>
+      )}
+      {/* …and its systems, one tap apart. */}
+      {!quiz && part && (
+        <div className="bd-regions bd-sys" role="tablist" aria-label={t('الأجهزة')} dir="ltr">
+          {part.views.map((id) => VIEWS.find((v) => v.id === id)).map((v) => (
+            <button key={v.id} role="tab" aria-selected={view === v.id} data-on={view === v.id} onClick={() => applyView(v)}>{v.name}</button>
           ))}
         </div>
       )}
@@ -751,6 +787,26 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
         </section>
       )}
 
+      {/* ---------------- the year's lessons, each its own scene ---------------- */}
+      {panel === 'lessons' && (
+        <section className="bd-panel">
+          <div className="bd-panel-h">
+            <b>{t('الدروس')}</b>
+            <button onClick={() => setPanel(null)} aria-label={t('إغلاق')}><Icon name="x" size={18} /></button>
+          </div>
+          {program.lessons.map((c) => (
+            <div key={c.title} className="bd-less">
+              <b dir="ltr">{c.title}</b>
+              <div className="bd-plates" dir="ltr">
+                {c.lessons.map((l) => (
+                  <Link key={l.href} href={l.href}><span><img src={l.img} alt="" loading="lazy" /></span><b>{l.title}</b></Link>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+
       {/* ---------------- the lecture's drawings ---------------- */}
       {panel === 'planches' && (
         <section className="bd-panel">
@@ -805,7 +861,7 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
             <>
               <div className="bd-q-label">{t('المنطقة')}</div>
               <div className="bd-chips" dir="ltr">
-                {REGIONS.map((r) => (
+                {CHIPS.map((r) => (
                   <button key={r.id} data-on={setup.region === r.id} onClick={() => setSetup((s) => ({ ...s, region: r.id }))}>{r.name}</button>
                 ))}
               </div>
@@ -873,8 +929,17 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
           <div className="bd-card-h">
             <i style={{ background: p.t || TINT[p.k] }} />
             <div className="grow" dir="ltr">
-              <b>{p.n}</b>
+              <b>{p.f ? `${p.f} · ${p.n}` : p.n}</b>
               <s>{[p.s ? SIDE[p.s] : null, p.o ? `sur : ${p.o}` : null, layerOf(pLayer)?.name, p.r ? regionName(p.r) : null].filter(Boolean).join(' · ')}</s>
+              {/* A tooth in all three numberings at once: a course uses one,
+                  a book another, and the student meets all three. */}
+              {p.f && (
+                <span className="bd-codes">
+                  <span>FDI <b>{p.f}</b></span>
+                  <span>Universel <b>{universalOf(p.f)}</b></span>
+                  <span>Palmer <b>{palmerOf(p.f)}</b></span>
+                </span>
+              )}
             </div>
             <button onClick={() => choose(null)} aria-label={t('إغلاق')}><Icon name="x" size={18} /></button>
           </div>
@@ -1018,6 +1083,11 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
         {plates.length > 0 && (
           <button onClick={() => toggle('planches')} data-on={panel === 'planches'}>
             <Icon name="images" size={22} /><s>{t('اللوحات')}</s>
+          </button>
+        )}
+        {program?.lessons?.length > 0 && (
+          <button onClick={() => toggle('lessons')} data-on={panel === 'lessons'}>
+            <Icon name="book" size={22} /><s>{t('الدروس')}</s>
           </button>
         )}
         <button onClick={() => { setQuiz(null); toggle('quiz'); }} data-on={panel === 'quiz' || !!quiz}>

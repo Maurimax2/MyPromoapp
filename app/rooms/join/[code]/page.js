@@ -1,3 +1,4 @@
+import BackButton from '@/components/BackButton';
 import Link from '@/components/Link';
 import { redirect } from 'next/navigation';
 import Icon from '@/components/Icon';
@@ -47,7 +48,7 @@ export default async function JoinRoom({ params }) {
     <>
       <header className="head">
         <div className="head-row">
-          <Link href="/rooms" className="icobtn" aria-label={t('رجوع')}><Icon name="chevR" size={19} /></Link>
+          <BackButton fallback="/rooms" size={19} />
           <div className="grow"><div className="head-t">{t('غرفة خاصة')}</div></div>
         </div>
       </header>

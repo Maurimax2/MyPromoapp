@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = join(dirname(fileURLToPath(import.meta.url)), '..');
 const S = (f) => join(HERE, 'supabase', f);
-const MIGRATIONS = ['schema.sql', 'social.sql', 'feedback.sql', 'accounts.sql', 'habits.sql', 'push.sql', 'activity.sql', 'rooms-private.sql', 'blocks.sql'];
+const MIGRATIONS = ['schema.sql', 'social.sql', 'feedback.sql', 'accounts.sql', 'habits.sql', 'push.sql', 'activity.sql', 'rooms-private.sql', 'blocks.sql', 'pro.sql'];
 
 const db = new PGlite();
 await db.waitReady;

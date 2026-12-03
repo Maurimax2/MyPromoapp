@@ -1,5 +1,6 @@
 'use client';
 
+import BackButton from '@/components/BackButton';
 import { useState } from 'react';
 import Link from '@/components/Link';
 import { useRouter } from 'next/navigation';
@@ -37,7 +38,7 @@ export default function ChatList({ chats, mates }) {
     <>
       <header className="head">
         <div className="head-row">
-          <Link href="/feed" className="icobtn" aria-label={t('رجوع')}><Icon name="chevR" size={19} /></Link>
+          <BackButton fallback="/feed" size={19} />
           <div className="grow"><div className="head-t">{t('المحادثات')}</div></div>
         </div>
         <label className="srch">

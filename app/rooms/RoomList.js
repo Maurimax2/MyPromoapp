@@ -2,6 +2,7 @@
 
 // The rooms open in every year, your own year's first.
 
+import BackButton from '@/components/BackButton';
 import { useState } from 'react';
 import Link from '@/components/Link';
 import { useRouter } from 'next/navigation';
@@ -51,7 +52,7 @@ export default function RoomList({ rooms, secret = [], subjects, me }) {
     <>
       <header className="head">
         <div className="head-row">
-          <Link href="/feed" className="icobtn" aria-label={t('رجوع')}><Icon name="chevR" size={19} /></Link>
+          <BackButton fallback="/feed" size={19} />
           <div className="grow">
             <div className="head-t">{t('غرف الدراسة')}</div>
             <div className="head-s">{rooms.length ? t('{length} مفتوحة الآن', { length: rooms.length }) : t('لا غرف مفتوحة')}</div>

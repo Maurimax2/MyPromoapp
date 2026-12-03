@@ -12,6 +12,8 @@ import { withLinks } from '@/lib/timetable-links';
 import { getT } from '@/lib/lang';
 import { blockedAmong } from '@/lib/blocks';
 import { badgeOf, inProgram } from '@/lib/data-core';
+import { programOf } from '@/lib/anatomy/program';
+import { daysLeft } from '@/lib/plan-core';
 
 export const dynamic = 'force-dynamic';
 
@@ -256,6 +258,24 @@ export default async function Feed({ searchParams }) {
 
   const myHabit = habit.get(profile.id);
 
+  // The first two years — medicine's, and the dental and pharmacy years that
+  // study the same — get their two features on الرئيسية: their own year's
+  // histology lab (the «المختبر» tab of their histology subject) and the whole
+  // body in 3D (app/feed/Home.js).
+  // By name, not by lib/histo/lab.js: that file is the whole lab's text, and
+  // /feed is the screen a cold start pays for. Both years' lab is their S1
+  // histology (lib/histo/lab.js, LAB).
+  // Second-year dentistry has the teeth, and no histology (owner, 2026-12-03).
+  const taught = programOf(profile.promo);
+  const histo = taught ? subjectRows.find((m) => /histolog/i.test(m.name) && !/embryo/i.test(m.name)
+    && String(m.semester || '').toUpperCase().replace(/^S?/, 'S') === 'S1') : null;
+  const features = profile.promo === 'pced2'
+    ? { ana: { href: '/anatomie/pced2/s1/dents', name: 'Anatomie dentaire', img: 'dents' } }
+    : taught && {
+      lab: histo ? { href: `/archive/${histo.id}?tab=lab`, img: taught.promo === 'pcem1' ? 'osseux' : 'urinaire' } : null,
+      ana: { href: '/anatomie/corps', name: 'Anatomie 3D', img: taught.parts[0] },
+    };
+
   const subjects = rail.map((m) => ({
     id: m.id,
     name: m.name,
@@ -289,6 +309,8 @@ export default async function Feed({ searchParams }) {
       term={term}
       now={rendered}
       habitDays={myHabit ? Object.fromEntries(myHabit.days) : null}
+      features={features}
+      examIn={daysLeft()}
     />
   );
 }

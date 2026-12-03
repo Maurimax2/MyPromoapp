@@ -3,8 +3,8 @@
 // One conversation. Same delta poll as a study room: a few bytes when
 // nothing is happening, and nothing to get stuck half-connected.
 
+import BackButton from '@/components/BackButton';
 import { useEffect, useRef, useState } from 'react';
-import Link from '@/components/Link';
 import Icon from '@/components/Icon';
 import Flag from '@/components/Flag';
 import { useT } from '@/components/Lang';
@@ -95,7 +95,7 @@ export default function Talk({ chat, person, first, me }) {
     <>
       <header className="head">
         <div className="head-row">
-          <Link href="/chat" className="icobtn" aria-label={t('رجوع')}><Icon name="chevR" size={19} /></Link>
+          <BackButton fallback="/chat" size={19} />
           <div className="av" style={{ width: 38, height: 38, fontSize: 13, background: 'var(--olive)' }}>
             {initials(person)}
           </div>

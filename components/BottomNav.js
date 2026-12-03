@@ -88,8 +88,15 @@ export default function BottomNav() {
   if (quiet) return null;
   // A room has its own bar along the bottom, and a file wants the screen.
   if (/^\/(rooms|chat|qa|file|model)\/[^/]+$/.test(path)) return null;
-  // A region of the body is a model with layers, at the same full height.
-  if (path.startsWith('/anatomie/')) return null;
+  // A region of the body is a model with layers, at the same full height;
+  // a slide under the histology lab's microscope too.
+  if (path.startsWith('/anatomie/') || path.startsWith('/histologie/') || path.startsWith('/cards/')) return null;
+  // A mock exam is the room: the clock above, the answer sheet below, nothing else.
+  if (path.startsWith('/examen/')) return null;
+  // The planner's questions are a screen each, full height.
+  if (path === '/plan') return null;
+  // Pro has its own bar: the price, and the way to it.
+  if (path === '/pro') return null;
   // A duel is an arena, dark to the edges; a light bar across its foot is a
   // way out in the middle of a contest. It has its own ✕.
   if (/^\/duel\/\d+$/.test(path)) return null;
@@ -99,7 +106,7 @@ export default function BottomNav() {
   // `/points` answers to الترتيب, and الدراسة owns everything under it.
   const on = (href) => {
     if (href === '/study') {
-      return ['/study', '/archive', '/notes', '/quiz', '/duel', '/review', '/anatomie']
+      return ['/study', '/archive', '/notes', '/quiz', '/duel', '/review', '/anatomie', '/histologie']
         .some((p) => path === p || path.startsWith(`${p}/`));
     }
     return path === href || path.startsWith(`${href}/`);

@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le laboratoire d'histologie — maquette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #0F4A3B; --green-2: #16614D; --page: #F2F4F3; --card: #FFFFFF;
+    --ink: #17211D; --ink-2: #4A5651; --ink-3: #85908B; --line: #E3E8E5;
+    --stage: #161A18; --glass: rgba(30, 36, 34, .9); --accent: #E07A4F;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Alexandria, system-ui, sans-serif; background: #DDE3E0; color: var(--ink);
+         display: flex; gap: 28px; justify-content: center; padding: 24px 16px; flex-wrap: wrap; }
+  body.one { padding: 0; background: var(--page); }
+  .col { display: flex; flex-direction: column; }
+  .phone { width: 390px; height: 844px; border-radius: 34px; overflow: hidden; position: relative;
+           background: var(--page); box-shadow: 0 20px 50px rgba(0,0,0,.18); display: flex; flex-direction: column; }
+  body.one .phone { border-radius: 0; box-shadow: none; width: 100vw; height: 100vh; }
+  .phone.dark { background: radial-gradient(120% 70% at 50% 35%, #2B332F 0%, var(--stage) 70%); color: #F3F5F4; }
+  .fr { direction: ltr; unicode-bidi: isolate; }
+  .caption { width: 390px; font-size: 13px; color: var(--ink-2); line-height: 1.7; text-align: start; margin-top: 10px; }
+  body.one .caption { display: none; }
+
+  /* 1 · the subject's lab tab */
+  .head { background: var(--green); color: #fff; padding: 52px 16px 0; border-radius: 0 0 22px 22px; }
+  .head-row { display: flex; align-items: center; gap: 10px; }
+  .icobtn { width: 44px; height: 44px; border-radius: 14px; background: rgba(255,255,255,.12); display: grid; place-items: center; flex: none; font-size: 22px; }
+  .head-t { font-size: 19px; font-weight: 700; flex: 1; text-align: start; }
+  .pill { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #2F7DB0; color: #fff; }
+  .tabs { display: flex; gap: 6px; margin-top: 16px; }
+  .tabs span { flex: 1; text-align: center; padding: 11px 0 13px; font-size: 14px; color: rgba(255,255,255,.7); border-bottom: 3px solid transparent; }
+  .tabs .on { color: #fff; font-weight: 600; border-color: #fff; }
+  .scroll { flex: 1; padding: 16px 16px 90px; overflow: hidden; }
+  .ch { font-size: 13px; color: var(--ink-3); margin: 2px 4px 10px; text-align: start; }
+  .hero { background: var(--card); border-radius: 22px; overflow: hidden; box-shadow: 0 6px 18px rgba(15,74,59,.08); margin-bottom: 12px; }
+  .hero-img { height: 150px; background: center / cover no-repeat; position: relative; }
+  .hero-img::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 -40px 40px -30px rgba(0,0,0,.25); }
+  .row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+  .hero .row { padding: 13px 16px 15px; }
+  .n { width: 34px; height: 34px; border-radius: 11px; background: #E8EEEB; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--green); flex: none; }
+  .tt { flex: 1; min-width: 0; text-align: start; }
+  .tt b { display: block; font-size: 15px; font-weight: 600; }
+  .hero .tt b { font-size: 17px; }
+  .tags { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+  .tags span { font-size: 11px; font-weight: 700; color: var(--green); background: #E3EFEA; border-radius: 8px; padding: 3px 8px; }
+  .card { background: var(--card); border-radius: 22px; box-shadow: 0 6px 18px rgba(15,74,59,.06); margin-bottom: 10px; }
+  .field { width: 58px; height: 58px; border-radius: 50%; flex: none; background: center / cover no-repeat;
+           box-shadow: 0 0 0 3px #fff, 0 0 0 4px #DCE3E0; overflow: hidden; }
+  .field canvas, .field svg { width: 100%; height: 100%; display: block; }
+  .nav { position: absolute; bottom: 0; left: 0; right: 0; height: 76px; background: #fff; border-top: 1px solid var(--line);
+         display: flex; justify-content: space-around; align-items: center; padding-bottom: 10px; }
+  .nav span { font-size: 11px; color: var(--ink-3); display: grid; justify-items: center; gap: 4px; }
+  .nav .on { color: var(--green); font-weight: 600; }
+  .nav i { width: 22px; height: 22px; border-radius: 7px; border: 2px solid currentColor; display: block; }
+
+  /* the viewers */
+  .v-top { padding: 50px 14px 0; display: flex; align-items: center; gap: 10px; position: relative; z-index: 3; }
+  .v-top .icobtn { background: rgba(255,255,255,.1); }
+  .v-title { font-size: 16.5px; font-weight: 600; flex: 1; text-align: start; }
+  .chips { display: flex; gap: 8px; padding: 12px 14px 0; position: relative; z-index: 3; }
+  .chips span { white-space: nowrap; font-size: 12.5px; padding: 8px 13px; border-radius: 999px; background: rgba(255,255,255,.1); color: #DDE4E1; cursor: pointer; }
+  .chips .on { background: var(--accent); color: #fff; font-weight: 600; }
+  .stage { flex: 1; position: relative; min-height: 0; margin-top: 10px; }
+  .stage > canvas, .stage > .osd { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stage svg.lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+  .lines line { stroke: rgba(255,255,255,.75); stroke-width: 1.2; }
+  .lines line.on { stroke: #fff; stroke-width: 2; }
+  .lines circle { fill: #fff; stroke: rgba(0,0,0,.45); stroke-width: 1.2; }
+  .lines circle.on { fill: var(--accent); stroke: #fff; stroke-width: 2; }
+  .scope .lines line { stroke: rgba(20,24,22,.7); }
+  .scope .lines line.on { stroke: #141816; }
+  .names { position: absolute; top: 8px; inset-inline-start: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; z-index: 3; max-width: 178px; }
+  .nm { font-size: 11.5px; line-height: 1.25; padding: 6px 10px; border-radius: 11px; background: var(--glass); color: #E9EEEC; direction: ltr; text-align: left; cursor: pointer;
+        border: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(8px); }
+  .nm.on { background: #fff; color: var(--ink); font-weight: 600; }
+  .nm.off { opacity: .45; }
+  .desc { position: absolute; left: 12px; right: 12px; bottom: 116px; background: var(--glass); border-radius: 22px; padding: 14px 16px 12px;
+          border: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(10px); z-index: 4; }
+  .sheet-h { display: flex; align-items: center; gap: 10px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(224,122,79,.25); flex: none; }
+  .sheet-t { flex: 1; text-align: left; font-size: 15px; font-weight: 600; line-height: 1.35; }
+  .facts { text-align: left; font-size: 12px; line-height: 1.5; color: #E6ECE9; margin-top: 8px; }
+  .facts p { margin: 4px 0; }
+  .facts b { color: #fff; font-weight: 600; }
+  .btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .btns span { font-size: 12.5px; padding: 9px 13px; border-radius: 13px; background: rgba(255,255,255,.09); }
+  .btns .p { background: var(--accent); color: #fff; font-weight: 600; }
+  .dock { position: absolute; left: 12px; right: 12px; bottom: 28px; height: 74px; background: var(--glass); border-radius: 22px; z-index: 4;
+          display: flex; justify-content: space-around; align-items: center; border: 1px solid rgba(255,255,255,.08); }
+  .dock span { display: grid; justify-items: center; gap: 5px; font-size: 11px; color: #C9D2CE; }
+  .dock span.on { color: #fff; }
+  .dock i { width: 22px; height: 22px; border-radius: 7px; border: 2px solid currentColor; display: block; }
+  .dock .on i { background: var(--accent); border-color: var(--accent); }
+  .credit { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 9.5px; color: #8A9590; direction: ltr; z-index: 4; }
+
+  /* 2 · the microscope */
+  .scope .stage { background: #F3EEF2; }
+  .osd { background: #F3EEF2; }
+  .scope .desc { bottom: 116px; }
+  .scope .credit { bottom: 0; padding: 7px 0 8px; background: var(--stage); }
+  .scale { position: absolute; z-index: 3; inset-inline-end: 14px; display: grid; justify-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; color: #1C2220; direction: ltr; }
+  .scale i { display: block; height: 4px; background: #1C2220; border-radius: 2px; }
+  .mag { font-size: 12px; font-weight: 700; padding: 5px 9px; border-radius: 9px; background: rgba(255,255,255,.12); direction: ltr; }
+
+  /* 4 · the mechanism */
+  .steps { display: flex; gap: 5px; padding: 14px 16px 0; direction: ltr; position: relative; z-index: 3; }
+  .steps i { flex: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.15); cursor: pointer; }
+  .steps i.done { background: rgba(224,122,79,.55); }
+  .steps i.on { background: var(--accent); }
+  .step-desc { bottom: 116px; }
+  .step-n { font-size: 12px; color: #A9B4AF; text-align: start; }
+  .step-t { display: block; font-size: 16px; margin-top: 4px; text-align: left; }
+  .step-x { font-size: 12.5px; line-height: 1.55; color: #E6ECE9; margin-top: 6px; text-align: left; }
+  .player { position: absolute; left: 12px; right: 12px; bottom: 28px; height: 74px; background: var(--glass); border-radius: 22px; z-index: 4;
+            display: flex; justify-content: space-around; align-items: center; border: 1px solid rgba(255,255,255,.08); }
+  .player span { font-size: 13px; color: #DDE4E1; padding: 12px 14px; cursor: pointer; }
+  .player .play { background: var(--accent); color: #fff; font-weight: 600; border-radius: 14px; padding: 12px 22px; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/openseadragon.min.js"></script>
+<script type="importmap">{ "imports": { "three": "../dents/vendor/three.module.js", "three/addons/": "../dents/vendor/jsm/" } }</script>
+</head>
+<body>
+
+<!-- 1 · PCEM1 → Histologie → المختبر -->
+<div class="col" data-s="1">
+  <div class="phone">
+    <header class="head">
+      <div class="head-row">
+        <span class="icobtn">›</span>
+        <div class="head-t fr" style="text-align:right">Histologie</div>
+        <span class="pill">PCEM1</span>
+      </div>
+      <div class="tabs"><span>المحاضرات</span><span class="on">المختبر</span></div>
+    </header>
+    <div class="scroll">
+      <div class="ch fr" style="text-align:right">Histologie générale</div>
+      <div class="hero">
+        <div class="hero-img" style="background-image:url(slides/epitheliums.jpg)"></div>
+        <div class="row"><span class="n">1</span><div class="tt"><b class="fr" style="text-align:right">Les épithéliums</b><div class="tags"><span>مجهر</span></div></div></div>
+      </div>
+      <div class="card"><div class="row"><span class="n">2</span><div class="tt"><b class="fr" style="text-align:right">Les tissus conjonctifs</b><div class="tags"><span>مجهر</span></div></div><span class="field" style="background-image:url(slides/conjonctif.jpg)"></span></div></div>
+      <div class="card"><div class="row"><span class="n">3</span><div class="tt"><b class="fr" style="text-align:right">Le tissu sanguin</b><div class="tags"><span>مجهر</span><span>آلية</span></div></div><span class="field">
+        <svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#F3E4E6"/>
+          <g fill="#D9727E"><circle cx="9" cy="10" r="6"/><circle cx="24" cy="7" r="6"/><circle cx="48" cy="12" r="6"/><circle cx="8" cy="32" r="6"/><circle cx="51" cy="33" r="6"/><circle cx="14" cy="50" r="6"/><circle cx="31" cy="52" r="6"/><circle cx="49" cy="51" r="6"/><circle cx="38" cy="22" r="5.5"/></g>
+          <g fill="#EBB3BA"><circle cx="9" cy="10" r="2.4"/><circle cx="24" cy="7" r="2.4"/><circle cx="48" cy="12" r="2.4"/><circle cx="8" cy="32" r="2.4"/><circle cx="51" cy="33" r="2.4"/><circle cx="14" cy="50" r="2.4"/><circle cx="31" cy="52" r="2.4"/><circle cx="49" cy="51" r="2.4"/><circle cx="38" cy="22" r="2.2"/></g>
+          <circle cx="27" cy="31" r="10" fill="#E6D4E4"/><g fill="#5B3A7A"><circle cx="23" cy="28" r="3.6"/><circle cx="30" cy="27" r="3.2"/><circle cx="29" cy="35" r="3.4"/></g>
+        </svg></span></div></div>
+      <div class="card"><div class="row"><span class="n">4</span><div class="tt"><b class="fr" style="text-align:right">Le tissu osseux</b><div class="tags"><span>3D</span><span>آلية</span></div></div><span class="field" style="background:#1E2422"><canvas id="thumbOs" width="120" height="120"></canvas></span></div></div>
+      <div class="card"><div class="row"><span class="n">5</span><div class="tt"><b class="fr" style="text-align:right">Les tissus musculaires</b><div class="tags"><span>مجهر</span></div></div><span class="field" style="background-image:url(slides/musculaire.jpg)"></span></div></div>
+      <div class="card"><div class="row"><span class="n">6</span><div class="tt"><b class="fr" style="text-align:right">Le tissu nerveux</b><div class="tags"><span>مجهر</span></div></div><span class="field" style="background-image:url(slides/nerveux.jpg)"></span></div></div>
+    </div>
+    <nav class="nav"><span><i></i>الرئيسية</span><span><i></i>الملخصات</span><span class="on"><i></i>الأرشيف</span><span><i></i>المحادثات</span></nav>
+  </div>
+  <p class="caption">١ — تبويب «المختبر» في مادة Histologie، بجانب المحاضرات ومرتّب مثلها. كل محاضرة تقول ما فيها: «مجهر» شريحة حقيقية تُكبَّر، «3D» نسيج يُقلَّب ويُقطع، «آلية» عملية تُشاهَد خطوة بخطوة. الصور شرائح حقيقية لأنسجة بشرية سليمة من مشروع GTEx.</p>
+</div>
+
+<!-- 2 · The microscope -->
+<div class="col" data-s="2">
+  <div class="phone dark scope">
+    <div class="v-top"><span class="icobtn">›</span><div class="v-title fr" style="text-align:right">Œsophage — muqueuse</div></div>
+    <div class="chips" id="obj"><span data-x="4">×4</span><span class="on" data-x="10">×10</span><span data-x="40">×40</span></div>
+    <div class="stage" id="scope">
+      <div class="osd" id="osd"></div>
+      <svg class="lines"></svg>
+      <div class="names"></div>
+      <div class="scale" id="scale"><i></i><span></span></div>
+    </div>
+    <div class="desc" id="scopeDesc">
+      <div class="sheet-h"><div class="sheet-t fr">Épithélium pavimenteux stratifié non kératinisé</div><span class="dot"></span></div>
+      <div class="facts fr">
+        <p><b>Stratifié</b> — plusieurs couches de cellules ; la couche superficielle est pavimenteuse.</p>
+        <p><b>Non kératinisé</b> — comme la cavité buccale et le vagin ; l'épiderme, lui, est kératinisé.</p>
+      </div>
+      <div class="btns"><span class="p">قارن بالبشرة</span><span>من المحاضرة</span></div>
+    </div>
+    <div class="dock">
+      <span><i></i>العدسة</span><span class="on"><i></i>الأسماء</span><span><i></i>قارن</span><span><i></i>اختبار</span><span><i></i>إعادة</span>
+    </div>
+    <div class="credit">Lame : GTEx Project (NIH), NCI Imaging Data Commons — CC BY 4.0</div>
+  </div>
+  <p class="caption">٢ — المجهر: شريحة حقيقية من المريء (GTEx)، تُكبَّر بالإصبع حتى تظهر الخلايا واحدةً واحدة، والعدسات ×4 و×10 و×40 بلمسة. الأسماء بالفرنسية في عمود جانبي بخطّ إلى مكانها، والوصف من محاضرة Les épithéliums نفسها. «قارن بالبشرة» يضع الجلد (المتقرّن) بجانبه كما في المحاضرة.</p>
+</div>
+
+<!-- 3 · Compact bone in 3D -->
+<div class="col" data-s="3">
+  <div class="phone dark">
+    <div class="v-top"><span class="icobtn">›</span><div class="v-title fr" style="text-align:right">Os compact — l'ostéone</div></div>
+    <div class="chips"><span class="on fr">Bloc d'os compact</span><span class="fr">Un ostéone</span><span class="fr">Coupe</span></div>
+    <div class="stage" id="osStage">
+      <canvas id="os"></canvas>
+      <svg class="lines"></svg>
+      <div class="names"></div>
+    </div>
+    <div class="desc">
+      <div class="sheet-h"><div class="sheet-t fr">Ostéone (système de Havers)</div><span class="dot"></span></div>
+      <div class="facts fr">
+        <p><b>Ostéone</b> — lamelles de substance osseuse calcifiée disposées concentriquement autour d'un canal central contenant des vaisseaux sanguins : le canal de Havers.</p>
+        <p><b>Lamelles</b> — les fibres de collagène sont parallèles dans chaque lamelle et perpendiculaires à celles des lamelles adjacentes.</p>
+        <p><b>Canaux de Volkmann</b> — relient les canaux de Havers entre eux et à la cavité médullaire.</p>
+      </div>
+    </div>
+    <div class="dock">
+      <span class="on"><i></i>الأسماء</span><span><i></i>المقطع</span><span><i></i>آلية</span><span><i></i>اختبار</span><span><i></i>إعادة</span>
+    </div>
+    <div class="credit">Modèle schématique d'après le cours « Le tissu osseux » (PCEM1)</div>
+  </div>
+  <p class="caption">٣ — النسيج مجسّمًا: قطعة من العظم المكثّف تُقلَّب بالإصبع، وأحد الأوستيونات مسحوب منها بصفائحه كالتلسكوب، والألياف في كل صفيحة باتجاه معاكس لجارتها كما تقول المحاضرة. قناة هافرس بشريانها ووريدها، وقنوات فولكمان، والخلايا العظمية في فجواتها.</p>
+</div>
+
+<!-- 4 · A mechanism, step by step -->
+<div class="col" data-s="4">
+  <div class="phone dark">
+    <div class="v-top"><span class="icobtn">›</span><div class="v-title fr" style="text-align:right">Ossification endochondrale</div></div>
+    <div class="steps" id="steps"></div>
+    <div class="stage" id="ossStage">
+      <canvas id="oss"></canvas>
+      <svg class="lines"></svg>
+      <div class="names"></div>
+    </div>
+    <div class="desc step-desc">
+      <div class="step-n" id="stepN"></div>
+      <b class="step-t fr" id="stepT"></b>
+      <p class="step-x fr" id="stepX"></p>
+    </div>
+    <div class="player"><span id="next">التالي</span><span class="play" id="play">▶ تشغيل</span><span id="prev">السابق</span></div>
+    <div class="credit">Modèle schématique d'après le cours « Le tissu osseux » (PCEM1)</div>
+  </div>
+  <p class="caption">٤ — الآلية تحدث أمامك: عظم طويل مقطوع طوليًا، من نموذج الغضروف إلى مراكز التعظّم الثانوية، في سبع خطوات بكلمات المحاضرة نفسها. تُشغَّل وحدها أو خطوةً خطوة، والنموذج يُقلَّب في أي لحظة. وبالطريقة نفسها: تكوّن الدم، وتكوّن النطاف، وغيرها.</p>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const Q = new URLSearchParams(location.search);
+const only = Q.get('s');
+if (only) {
+  document.body.classList.add('one');
+  document.querySelectorAll('[data-s]').forEach((el) => { if (el.dataset.s !== only) el.remove(); });
+}
+const $ = (id) => document.getElementById(id);
+const jobs = [];
+
+// ── Names down the side, each with a line to the place it names ──────────────
+// `project(item)` gives the point on screen, or null when it is off the field.
+function names(stage, items, project, sel = 0, below = () => Infinity) {
+  const svg = stage.querySelector('svg.lines');
+  const col = stage.querySelector('.names');
+  col.innerHTML = items.map((it, i) => `<span class="nm${i === sel ? ' on' : ''}">${it.n}</span>`).join('');
+  const els = [...col.children];
+  return function draw() {
+    const sr = stage.getBoundingClientRect();
+    const floor = below();
+    let out = '';
+    items.forEach((it, i) => {
+      const p = project(it);
+      const ok = p && p.x > 6 && p.y > 6 && p.x < sr.width - 6 && p.y < Math.min(sr.height - 6, floor);
+      els[i].classList.toggle('off', !ok);
+      if (!ok) return;
+      const r = els[i].getBoundingClientRect();
+      const x0 = r.left - sr.left, y0 = r.top - sr.top + r.height / 2;
+      const on = i === sel ? ' class="on"' : '';
+      out += `<line x1="${x0}" y1="${y0}" x2="${p.x}" y2="${p.y}"${on}/><circle cx="${p.x}" cy="${p.y}" r="${i === sel ? 5 : 3.2}"${on}/>`;
+    });
+    svg.innerHTML = out;
+  };
+}
+// Where the sheet starts, in the stage's own coordinates.
+const sheetTop = (stage, sheet) => () => sheet.getBoundingClientRect().top - stage.getBoundingClientRect().top - 8;
+
+// ── Shared three.js pieces ───────────────────────────────────────────────────
+function makeStage(canvas, fov = 30) {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  renderer.setSize(w, h, false);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(fov, w / h, 0.05, 200);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x3d4541, 1.35));
+  const key = new THREE.DirectionalLight(0xffffff, 1.6); scene.add(key);
+  const back = new THREE.DirectionalLight(0xffffff, 0.45); back.position.set(-5, 3, -4); scene.add(back);
+  return { renderer, scene, camera, key, w, h };
+}
+// Frames a box of size (sw × sh) at `center`, seen from `dir`, in the part of
+// the screen a sheet leaves free at the top (`lift` = share covered below).
+// `aside` moves the picture towards the inline end, clear of the names' column.
+function frame(st, center, sw, sh, dir, lift = 0, aside = 0) {
+  const half = THREE.MathUtils.degToRad(st.camera.fov / 2);
+  const d = Math.max((sh / 2) / Math.tan(half) / (1 - lift), (sw / 2) / (Math.tan(half) * st.camera.aspect));
+  st.camera.setViewOffset(st.w, st.h, st.w * aside, st.h * lift / 2, st.w, st.h);
+  st.camera.position.copy(center).addScaledVector(dir.clone().normalize(), d);
+  st.camera.lookAt(center);
+  st.key.position.copy(st.camera.position).add(new THREE.Vector3(2, 4, 1));
+}
+const toScreen = (st) => (it) => {
+  const v = new THREE.Vector3(...it.p).project(st.camera);
+  if (v.z > 1) return null;
+  return { x: (v.x + 1) / 2 * st.w, y: (1 - v.y) / 2 * st.h };
+};
+function texture(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+// A surface cut open reads as solid: its inside is painted the colour of the cut.
+function cutMat(color, cut, extra = {}) {
+  const m = new THREE.MeshStandardMaterial({ color, roughness: 0.8, metalness: 0, side: THREE.DoubleSide, ...extra });
+  const c = new THREE.Color(cut).convertLinearToSRGB();
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.cutColor = { value: c };
+    sh.fragmentShader = 'uniform vec3 cutColor;\n' + sh.fragmentShader.replace('#include <dithering_fragment>',
+      '#include <dithering_fragment>\n if (!gl_FrontFacing) gl_FragColor.rgb = cutColor;');
+  };
+  return m;
+}
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// ── 2 · The microscope ──────────────────────────────────────────────────────
+if ($('osd')) jobs.push(new Promise((done) => {
+  const IMG = { w: 7360, h: 8000, um: 0.49 };
+  const ITEMS = [
+    { n: 'Épithélium pavimenteux stratifié non kératinisé', p: [1330, 2010] },
+    { n: 'Couche basale', p: [1830, 2060] },
+    { n: 'Chorion', p: [2330, 1880] },
+    { n: 'Musculaire muqueuse', p: [3360, 3440] },
+    { n: 'Sous-muqueuse', p: [4700, 4500] },
+    { n: 'Glande œsophagienne', p: [1280, 7280] },
+  ];
+  const stage = $('scope');
+  const viewer = OpenSeadragon({
+    element: $('osd'), tileSources: 'slides/oesophage.dzi', prefixUrl: '',
+    showNavigationControl: false, visibilityRatio: 0.5, minZoomImageRatio: 0.5, maxZoomPixelRatio: 2.5,
+    animationTime: 0.9, springStiffness: 7, gestureSettingsMouse: { clickToZoom: false }, preserveImageSizeOnResize: true,
+  });
+  window.__osd = viewer;
+  const P = (x, y) => viewer.viewport.imageToViewerElementCoordinates(new OpenSeadragon.Point(x, y));
+  const floor = sheetTop(stage, $('scopeDesc'));
+  const draw = names(stage, ITEMS, (it) => P(...it.p), 0, floor);
+  // A field of `width` image pixels centred on (cx, cy), in the part of the
+  // stage the sheet leaves free.
+  let field = null;
+  function show(cx, cy, width, now = false) {
+    field = [cx, cy, width];
+    const W = stage.clientWidth, H = stage.clientHeight, free = Math.max(1, floor());
+    const s = width / W;
+    const r = viewer.viewport.imageToViewportRectangle(cx - W * s / 2, cy - free * s / 2, W * s, H * s);
+    viewer.viewport.fitBounds(r, now);
+  }
+  // A phone turned, or a window resized, keeps the same field in view.
+  viewer.addHandler('resize', () => { if (field) setTimeout(() => show(...field, true), 0); });
+  const MAG = { 4: 7000, 10: 2900, 40: 720 };
+  function scale() {
+    const z = viewer.viewport.viewportToImageZoom(viewer.viewport.getZoom(true));
+    const umPerPx = IMG.um / z;
+    const L = [10, 20, 50, 100, 200, 500, 1000].find((l) => l / umPerPx >= 56) || 1000;
+    const el = $('scale');
+    el.querySelector('i').style.width = `${L / umPerPx}px`;
+    el.querySelector('span').textContent = `${L} µm`;
+    el.style.top = `${floor() - 30}px`;
+  }
+  const redraw = () => { draw(); scale(); };
+  viewer.addHandler('animation', redraw);
+  viewer.addHandler('update-viewport', redraw);
+  // OpenSeadragon goes home once the image is in; the field is set after that.
+  viewer.addHandler('open', () => setTimeout(() => {
+    show(1900, 2350, MAG[10], true);
+    redraw();
+    const item = viewer.world.getItemAt(0);
+    let fin = false;
+    const ready = () => { if (fin) return; fin = true; redraw(); done(); };
+    item.addOnceHandler('fully-loaded-change', ready);
+    setTimeout(ready, 5000);
+  }, 50));
+  $('obj').addEventListener('click', (e) => {
+    const x = e.target.dataset.x; if (!x) return;
+    [...$('obj').children].forEach((c) => c.classList.toggle('on', c === e.target));
+    const b = viewer.viewport.viewportToImageRectangle(viewer.viewport.getBounds());
+    const k = b.width / stage.clientWidth;   // keep the middle of the free part where it is
+    show(b.x + b.width / 2, b.y + floor() * k / 2, MAG[x]);
+  });
+}));
+
+// ── 3 · Compact bone: a block with one osteon pulled out ─────────────────────
+const BONE = { light: '#EFE3CB', mid: '#E4D2B0', dark: '#D8C29A', canal: '#5B2B2E', cell: '#6A4A3B', peri: '#C98E74' };
+// Osteons on the top face: x, z, radius. D, H and F are cut by the front face.
+const OST = [
+  { x: -2.0, z: -1.2, r: 0.8 }, { x: -0.35, z: -1.35, r: 0.9 }, { x: 1.4, z: -1.15, r: 0.85 },
+  { x: -1.15, z: -0.05, r: 0.42 }, { x: 0.25, z: 0.45, r: 0.95, pulled: true },
+  { x: -1.95, z: 1.95, r: 0.85 }, { x: -0.1, z: 1.95, r: 0.5 }, { x: 1.75, z: 1.95, r: 0.78 },
+];
+const BX = 3, BZ = 2, TOP = 1.2, BOTTOM = -2.2, VOLK = -0.7;
+function lamellae(g, cx, cy, r, k, canal = 0.2) {
+  const n = Math.max(3, Math.round((r - canal) / 0.11));
+  for (let i = n; i >= 1; i--) {
+    g.fillStyle = i % 2 ? BONE.light : BONE.mid;
+    g.beginPath(); g.arc(cx, cy, (canal + (r - canal) * i / n) * k, 0, 7); g.fill();
+    g.strokeStyle = 'rgba(120,90,50,.35)'; g.lineWidth = 1.2; g.stroke();
+  }
+  g.fillStyle = BONE.canal; g.beginPath(); g.arc(cx, cy, canal * k, 0, 7); g.fill();
+  g.fillStyle = '#B23A3A'; g.beginPath(); g.arc(cx + canal * k * 0.35, cy, canal * k * 0.3, 0, 7); g.fill();
+  g.fillStyle = '#3D5FA8'; g.beginPath(); g.arc(cx - canal * k * 0.35, cy + 2, canal * k * 0.36, 0, 7); g.fill();
+  // osteocytes in their lacunae, between lamellae, with their canaliculi
+  for (let i = 1; i < n; i++) {
+    const rr = (canal + (r - canal) * i / n) * k;
+    const m = Math.round(rr / 9);
+    for (let j = 0; j < m; j++) {
+      const a = (j / m) * Math.PI * 2 + i;
+      const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+      g.strokeStyle = 'rgba(90,60,40,.35)'; g.lineWidth = 0.8;
+      for (let q = -1; q <= 1; q += 2) { g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(a) * 7 * q, py + Math.sin(a) * 7 * q); g.stroke(); }
+      g.save(); g.translate(px, py); g.rotate(a + Math.PI / 2);
+      g.fillStyle = BONE.cell; g.beginPath(); g.ellipse(0, 0, 4.2, 1.8, 0, 0, 7); g.fill(); g.restore();
+    }
+  }
+}
+function topTexture() {
+  const K = 256;
+  return texture(BX * 2 * K, BZ * 2 * K, (g, w, h) => {
+    g.fillStyle = BONE.dark; g.fillRect(0, 0, w, h);
+    // interstitial lamellae: fragments of old osteons between the new ones
+    g.strokeStyle = 'rgba(140,105,60,.4)'; g.lineWidth = 1.4;
+    seed = 3;
+    for (let i = 0; i < 70; i++) {
+      const cx = rnd() * w, cy = rnd() * h, r = 60 + rnd() * 160, a = rnd() * 6;
+      for (let j = 0; j < 4; j++) { g.beginPath(); g.arc(cx, cy, r + j * 9, a, a + 0.7 + rnd()); g.stroke(); }
+    }
+    // outer circumferential lamellae, under the periosteum (x = +3)
+    for (let i = 0; i < 9; i++) {
+      g.fillStyle = i % 2 ? BONE.light : BONE.mid;
+      g.fillRect(w - (i + 1) * 14, 0, 14, h);
+    }
+    for (const o of OST) lamellae(g, (o.x + BX) * K, (o.z + BZ) * K, o.r, K);
+  });
+}
+function frontTexture() {
+  const K = 256;
+  return texture(BX * 2 * K, (TOP - BOTTOM) * K, (g, w, h) => {
+    g.fillStyle = BONE.dark; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(140,105,60,.35)'; g.lineWidth = 1.2;
+    for (let x = 4; x < w; x += 11) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 3, h); g.stroke(); }
+    for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? BONE.light : BONE.mid; g.fillRect(w - (i + 1) * 14, 0, 14, h); }
+    // the osteons cut lengthwise: bands of lamellae either side of the canal
+    for (const o of OST.filter((o) => o.z > 1.8)) {
+      const cx = (o.x + BX) * K, half = Math.sqrt(Math.max(0, o.r * o.r - (BZ - o.z) ** 2)) * K, can = 0.2 * K;
+      const n = Math.round((half - can) / 26);
+      for (let i = n; i >= 1; i--) {
+        const x = can + (half - can) * i / n;
+        g.fillStyle = i % 2 ? BONE.light : BONE.mid;
+        g.fillRect(cx - x, 0, 2 * x, h);
+      }
+      g.fillStyle = BONE.canal; g.fillRect(cx - can, 0, 2 * can, h);
+      g.fillStyle = '#B23A3A'; g.fillRect(cx + can * 0.1, 0, can * 0.5, h);
+      g.fillStyle = '#3D5FA8'; g.fillRect(cx - can * 0.75, 0, can * 0.6, h);
+      seed = Math.round(cx);
+      for (let i = 1; i < n; i++) {
+        for (const sgn of [-1, 1]) {
+          const x = cx + sgn * (can + (half - can) * i / n);
+          for (let y = 20 + rnd() * 40; y < h; y += 70 + rnd() * 50) { g.fillStyle = BONE.cell; g.beginPath(); g.ellipse(x, y, 1.8, 5, 0, 0, 7); g.fill(); }
+        }
+      }
+    }
+    // a Volkmann canal, across the osteons, out to the periosteum
+    const F = OST[7], H = OST[6];
+    const y = (TOP - VOLK) * K;
+    g.fillStyle = BONE.canal; g.fillRect((H.x + BX) * K, y - 16, w - (H.x + BX) * K, 32);
+    g.fillStyle = '#B23A3A'; g.fillRect((H.x + BX) * K, y - 9, w - (H.x + BX) * K, 9);
+  });
+}
+function fibres(dir, light) {
+  return texture(512, 256, (g, w, h) => {
+    g.fillStyle = light ? BONE.light : BONE.mid; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(130,95,55,.38)'; g.lineWidth = 2;
+    for (let x = -h; x < w + h; x += 9) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + dir * h, h); g.stroke(); }
+  });
+}
+function buildOsteon(st, withLabels) {
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(BX * 2, BZ * 2), new THREE.MeshStandardMaterial({ map: topTexture(), roughness: 0.85 }));
+  top.rotation.x = -Math.PI / 2; top.position.y = TOP; st.scene.add(top);
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(BX * 2, TOP - BOTTOM), new THREE.MeshStandardMaterial({ map: frontTexture(), roughness: 0.85 }));
+  front.position.set(0, (TOP + BOTTOM) / 2, BZ); st.scene.add(front);
+  // the periosteum on the outer face, fibrous, a little thick
+  const peri = new THREE.Mesh(new THREE.BoxGeometry(0.14, TOP - BOTTOM + 0.04, BZ * 2 + 0.02), new THREE.MeshStandardMaterial({
+    map: texture(256, 256, (g, w, h) => { g.fillStyle = BONE.peri; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,230,215,.35)'; g.lineWidth = 2;
+      for (let y = 0; y < h; y += 7) { g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w / 3, y + 6, w * 2 / 3, y - 6, w, y + 2); g.stroke(); } }),
+    roughness: 0.9 }));
+  peri.position.set(BX + 0.07, (TOP + BOTTOM) / 2, 0); st.scene.add(peri);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(BX * 2 - 0.01, TOP - BOTTOM - 0.01, BZ * 2 - 0.01), new THREE.MeshStandardMaterial({ color: BONE.dark }));
+  body.position.y = (TOP + BOTTOM) / 2; st.scene.add(body);
+  // the pulled osteon, lamellae telescoped, fibres crossing from one to the next
+  const E = OST[4], g = new THREE.Group(); g.position.set(E.x, TOP, E.z); st.scene.add(g);
+  const N = 6, canal = 0.22, step = (E.r - canal) / N;
+  const fibA = fibres(1, true), fibB = fibres(-1, false);
+  for (let i = 0; i < N; i++) {
+    const r = canal + step * (i + 1), h = 2.0 - i * 0.28;
+    const tex = (i % 2 ? fibA : fibB).clone(); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3, h / 1.2); tex.needsUpdate = true;
+    const shell = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 96, 1, true), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, side: THREE.DoubleSide }));
+    shell.position.y = h / 2; g.add(shell);
+    const cap = new THREE.Mesh(new THREE.RingGeometry(r - step, r, 96), new THREE.MeshStandardMaterial({ color: i % 2 ? BONE.mid : BONE.light, roughness: 0.85, side: THREE.DoubleSide }));
+    cap.rotation.x = -Math.PI / 2; cap.position.y = h; g.add(cap);
+    // osteocytes on the face of each lamella
+    seed = 11 + i;
+    for (let j = 0; j < 7 && i > 0; j++) {
+      const a = rnd() * Math.PI * 2, y = 0.15 + rnd() * (h - 0.3);
+      const cell = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshStandardMaterial({ color: BONE.cell, roughness: 0.6 }));
+      cell.scale.set(0.035, 0.07, 0.018);
+      cell.position.set(Math.cos(a) * (r + 0.004), y, Math.sin(a) * (r + 0.004));
+      cell.lookAt(cell.position.clone().multiplyScalar(2).setY(y)); g.add(cell);
+    }
+  }
+  const tube = (r, x, z, color, h) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 24), new THREE.MeshStandardMaterial({ color, roughness: 0.45 }));
+    m.position.set(x, h / 2, z); g.add(m);
+  };
+  tube(0.07, 0.08, 0.0, '#C13B3B', 2.45);
+  tube(0.085, -0.09, 0.03, '#3E62B4', 2.35);
+  tube(0.03, 0.0, -0.13, '#E8C25A', 2.3);
+  // one osteocyte facing the camera, for its name to point at
+  const shown = 3, ra = canal + step * (shown + 1) + 0.004, aa = Math.atan2(1.25, 0.95) + 0.25, ya = 0.62;
+  const one = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshStandardMaterial({ color: BONE.cell, roughness: 0.6 }));
+  one.scale.set(0.04, 0.08, 0.02); one.position.set(Math.cos(aa) * ra, ya, Math.sin(aa) * ra);
+  one.lookAt(one.position.clone().multiplyScalar(2).setY(ya)); g.add(one);
+  const osteocyte = [E.x + Math.cos(aa) * ra, TOP + ya, E.z + Math.sin(aa) * ra];
+  // and the vessel that comes in from the periosteum through the Volkmann canal
+  const vk = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.5, 20), new THREE.MeshStandardMaterial({ color: '#C13B3B', roughness: 0.45 }));
+  vk.rotation.z = Math.PI / 2; vk.position.set(BX + 0.3, VOLK + 0.04, BZ - 0.05); st.scene.add(vk);
+  if (!withLabels) return null;
+  return [
+    { n: 'Ostéone (système de Havers)', p: [E.x + 0.66, TOP + 0.5, E.z + 0.66] },
+    { n: 'Canal de Havers', p: [E.x - 0.02, TOP + 2.38, E.z + 0.02] },
+    { n: 'Lamelles concentriques', p: [E.x + 0.32, TOP + 1.1, E.z + 0.42] },
+    { n: 'Ostéocyte (ostéoplaste)', p: osteocyte },
+    { n: 'Canal de Volkmann', p: [2.3, VOLK, BZ + 0.01] },
+    { n: 'Lamelles interstitielles', p: [-0.75, TOP, 1.15] },
+    { n: 'Périoste', p: [BX + 0.15, -0.2, 0.6] },
+  ];
+}
+function osteonScene(canvas, labels) {
+  const st = makeStage(canvas, 30);
+  const items = buildOsteon(st, labels);
+  const center = new THREE.Vector3(0.1, 0.2, 0.2);
+  const dir = new THREE.Vector3(0.95, 0.85, 1.25);
+  frame(st, center, 7.6, 6.8, dir, labels ? 0.36 : 0);
+  if (!labels) { st.renderer.render(st.scene, st.camera); return; }
+  const stage = $('osStage');
+  const ctl = new OrbitControls(st.camera, canvas); ctl.target.copy(center); ctl.enableDamping = true; ctl.enablePan = false;
+  const draw = names(stage, items, toScreen(st), 0, sheetTop(stage, stage.parentElement.querySelector('.desc')));
+  (function loop() { ctl.update(); st.key.position.copy(st.camera.position).add(new THREE.Vector3(2, 4, 1)); st.renderer.render(st.scene, st.camera); draw(); requestAnimationFrame(loop); })();
+}
+if ($('os')) osteonScene($('os'), true);
+if ($('thumbOs')) osteonScene($('thumbOs'), false);
+
+// ── 4 · Endochondral ossification, a long bone cut lengthwise ───────────────
+const STEPS = [
+  { t: 'La maquette cartilagineuse', x: "L'ossification endochondrale remplace un cartilage préexistant par du tissu osseux : c'est ainsi que se forment les os longs.",
+    names: [['Cartilage hyalin (maquette)', [0, 0.9, -0.2]], ['Périchondre', [-0.05, -0.7, 0.56]]] },
+  { t: "Le centre d'ossification", x: 'Hypertrophie locale des chondrocytes, au centre de la diaphyse.',
+    names: [['Chondrocytes hypertrophiés', [0, 0.12, 0.22]], ['Cartilage hyalin', [0, 1.3, -0.25]]] },
+  { t: 'Calcification', x: 'Dégénérescence des chondrocytes et calcification des travées de substance fondamentale autour des logettes vides.',
+    names: [['Logettes vides', [0, 0.2, 0.25]], ['Travées calcifiées', [0, -0.3, -0.15]]] },
+  { t: 'Le collier périosté', x: 'Activation des cellules mésenchymateuses du périchondre : elles forment le collier périosté, autour de la diaphyse.',
+    names: [['Collier périosté', [-0.05, 0.35, 0.6]]] },
+  { t: "Le centre primaire d'ossification", x: 'Les vaisseaux et les cellules souches osseuses envahissent les logettes ; les cellules souches se différencient en ostéoblastes, qui déposent la substance fondamentale.',
+    names: [['Vaisseau sanguin', [-0.12, 0.06, 0.85]], ["Centre primaire d'ossification", [0, -0.35, -0.2]], ['Collier périosté', [-0.05, 0.45, 0.6]]] },
+  { t: 'Extension et cavité médullaire', x: "Le centre diaphysaire s'étend vers les épiphyses. La résorption des travées centrales creuse la cavité médullaire.",
+    names: [['Cavité médullaire', [0, 0.2, 0.05]], ['Os primaire (travées)', [0, 1.45, 0.3]], ['Collier périosté', [-0.05, -1.1, 0.6]]] },
+  { t: 'Les centres secondaires', x: "Un centre d'ossification secondaire apparaît dans chaque épiphyse. La région articulaire reste cartilagineuse ; le cartilage de conjugaison assure la croissance en longueur.",
+    names: [["Centre d'ossification secondaire", [0, 2.45, 0]], ['Cartilage de conjugaison', [0, 1.92, 0.55]], ['Cartilage articulaire', [0, 2.96, 0.2]]] },
+];
+const C = { cart: '#BFD4DE', cartCut: '#CFE0E8', chond: '#6F94AB', hyper: '#E9EFF2', empty: '#F6F2EA', calc: '#9FB0B9', bone: '#E3C690', boneCut: '#ECD6A8', marrow: '#A93D4F', vessel: '#C8323F' };
+function radius(y) {
+  const a = Math.abs(y);
+  if (a <= 1.5) return 0.55;
+  if (a <= 2.25) { const k = (a - 1.5) / 0.75; return 0.55 + 0.45 * k * k * (3 - 2 * k); }
+  const k = (a - 2.25) / 0.8; return Math.sqrt(Math.max(0, 1 - k * k));
+}
+const ease = (a, b, t) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
+function ossification(canvas) {
+  const st = makeStage(canvas, 28);
+  st.renderer.clippingPlanes = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0)];
+  const S = st.scene;
+  const pts = [];
+  for (let i = 0; i <= 160; i++) { const y = -3.05 + 6.1 * i / 160; pts.push(new THREE.Vector2(Math.max(0.0001, radius(y)), y)); }
+  S.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 96), cutMat(C.cart, C.cartCut, { roughness: 0.55 })));
+  const ring = (r0, r1) => new THREE.LatheGeometry([new THREE.Vector2(r0, -0.5), new THREE.Vector2(r1, -0.5), new THREE.Vector2(r1, 0.5), new THREE.Vector2(r0, 0.5), new THREE.Vector2(r0, -0.5)], 96);
+  const collar = new THREE.Mesh(ring(0.55, 0.65), cutMat(C.bone, C.boneCut)); S.add(collar);
+  const cyl = (r, color, cut) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 64, 1, true), cutMat(color, cut)); S.add(m); return m; };
+  const calc = cyl(0.47, C.calc, '#AEBDC5');
+  const spongy = cyl(0.5, C.bone, C.boneCut);
+  const marrow = cyl(0.36, C.marrow, '#B44A5C');
+  const second = [2.45, -2.45].map((y) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.45, 48, 32), cutMat(C.bone, C.boneCut)); m.position.y = y; S.add(m); return m; });
+  // vessels: the periosteal bud, its branches up and down, the epiphyseal arteries
+  const vmat = new THREE.MeshStandardMaterial({ color: C.vessel, roughness: 0.4 });
+  const tube = (p) => { const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map((v) => new THREE.Vector3(...v))), 64, 0.045, 12); const m = new THREE.Mesh(g, vmat); S.add(m); return m; };
+  const bud = tube([[-0.12, 0.1, 1.25], [-0.12, 0.05, 0.7], [-0.12, 0.0, 0.25], [-0.12, 0.0, 0.0]]);
+  const up = tube([[-0.12, 0.0, 0.0], [-0.12, 0.5, 0.06], [-0.12, 1.1, -0.04], [-0.12, 1.7, 0.03]]);
+  const down = tube([[-0.12, 0.0, 0.0], [-0.12, -0.5, -0.05], [-0.12, -1.1, 0.04], [-0.12, -1.7, -0.02]]);
+  const epi = [2.45, -2.45].map((y) => tube([[-0.12, y, 1.2], [-0.12, y + 0.04, 0.7], [-0.12, y, 0.15]]));
+  const grow = (m, f) => { const n = m.geometry.index.count; m.geometry.setDrawRange(0, Math.floor(n * Math.min(1, Math.max(0, f)) / 6) * 6); m.visible = f > 0.001; };
+  // cells and spaces on the cut face
+  const cellPos = [];
+  seed = 5;
+  for (let y = -2.98; y <= 2.98; y += 0.1) {
+    const r = radius(y) - 0.07;
+    for (let z = -r; z <= r; z += 0.1) cellPos.push(new THREE.Vector3(-0.02, y + (rnd() - 0.5) * 0.05, z + (rnd() - 0.5) * 0.05));
+  }
+  const cells = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 }), cellPos.length);
+  S.add(cells);
+  const holePos = [];
+  for (let y = -1.86; y <= 1.86; y += 0.085) for (let z = -0.44; z <= 0.44; z += 0.085) holePos.push(new THREE.Vector3(-0.012, y + (rnd() - 0.5) * 0.04, z + (rnd() - 0.5) * 0.04));
+  for (const cy of [2.45, -2.45]) for (let y = cy - 0.4; y <= cy + 0.4; y += 0.085) for (let z = -0.4; z <= 0.4; z += 0.085)
+    if (Math.hypot(y - cy, z) < 0.38) holePos.push(new THREE.Vector3(-0.012, y + (rnd() - 0.5) * 0.04, z + (rnd() - 0.5) * 0.04));
+  const holeSize = holePos.map(() => 0.022 + rnd() * 0.02);
+  const holes = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 14).rotateY(Math.PI / 2), new THREE.MeshBasicMaterial({ color: C.marrow }), holePos.length);
+  S.add(holes);
+  const M = new THREE.Matrix4(), Qn = new THREE.Quaternion(), V = new THREE.Vector3(), col = new THREE.Color();
+  function apply(t) {
+    const k1 = ease(0.15, 1, t), k2 = ease(1.15, 2, t), k3 = ease(2.15, 3, t), k4 = ease(3.15, 4, t), k5 = ease(4.15, 5, t), k6 = ease(5.15, 6, t);
+    const core = 0.55;                                  // the first centre, |y| < core
+    const ossified = core * k4 + (1.82 - core) * k5;    // what bone has replaced
+    calc.visible = k2 > 0.01 && k4 < 0.99; calc.scale.set(1, 1.1 * k2 * (1 - k4) + 0.001, 1);
+    collar.visible = k3 > 0.01; collar.scale.set(1, 1.15 * k3 + 1.85 * k5, 1);
+    spongy.visible = k4 > 0.01; spongy.scale.set(1, 2 * ossified + 0.001, 1);
+    marrow.visible = k5 > 0.01; marrow.scale.set(1, 2.5 * k5 + 0.001, 1);
+    second.forEach((m) => { m.visible = k6 > 0.01; m.scale.setScalar(Math.max(0.001, k6)); });
+    grow(bud, k4 * 1.2); grow(up, k4 * 0.35 + k5 * 0.65); grow(down, k4 * 0.35 + k5 * 0.65);
+    epi.forEach((m) => grow(m, k6));
+    cellPos.forEach((p, i) => {
+      const a = Math.abs(p.y);
+      let s = 0.03, c = C.chond, pos = p;
+      if (a < core) { s *= 1 + 0.9 * k1; c = k2 > 0.5 ? C.empty : (k1 > 0.4 ? C.hyper : C.chond); }
+      if (a < ossified) s = 0;
+      const inSecond = Math.hypot(a - 2.45, p.z) < 0.45 * k6;
+      if (inSecond) s = 0;
+      // the growth plate: cells stacked in columns between the two kinds of bone
+      if (k6 > 0 && a > 1.82 && a < 2.0) {
+        const colZ = Math.round(p.z / 0.08) * 0.08, rowY = Math.sign(p.y) * (1.84 + Math.round((a - 1.84) / 0.04) * 0.04);
+        pos = V.set(p.x, p.y + (rowY - p.y) * k6, p.z + (colZ - p.z) * k6).clone();
+        if (a > 1.88) { s *= 1 + 0.6 * k6; c = C.hyper; }
+      }
+      M.compose(pos, Qn, V.set(s * 0.55 + 0.0001, s + 0.0001, s + 0.0001)); cells.setMatrixAt(i, M);
+      cells.setColorAt(i, col.set(c));
+    });
+    cells.instanceMatrix.needsUpdate = true; cells.instanceColor.needsUpdate = true;
+    holePos.forEach((p, i) => {
+      const a = Math.abs(p.y);
+      let show = a < 2.0 ? (a < ossified && !(a < 1.25 * k5 && Math.abs(p.z) < 0.36)) : k6 > 0.01 && Math.hypot(a - 2.45, p.z) < 0.4 * k6;
+      M.compose(p, Qn, V.setScalar(show ? holeSize[i] : 0.0001)); holes.setMatrixAt(i, M);
+    });
+    holes.instanceMatrix.needsUpdate = true;
+  }
+  const center = new THREE.Vector3(0, 0, 0);
+  const dir = new THREE.Vector3(1, 0.2, 0.95);
+  frame(st, center, 2.4, 6.3, dir, 0.4, document.dir === 'rtl' ? 0.13 : -0.13);
+  const ctl = new OrbitControls(st.camera, canvas); ctl.target.copy(center); ctl.enableDamping = true; ctl.enablePan = false;
+  const stage = $('ossStage');
+  const floor = sheetTop(stage, stage.parentElement.querySelector('.step-desc'));
+  let draw = () => {};
+  const bar = $('steps'); bar.innerHTML = STEPS.map(() => '<i></i>').join('');
+  let target = 0, t = 0, playing = null;
+  function go(i) {
+    target = Math.max(0, Math.min(STEPS.length - 1, i));
+    const s = STEPS[target];
+    $('stepN').textContent = `الخطوة ${target + 1} من ${STEPS.length}`;
+    $('stepT').textContent = s.t; $('stepX').textContent = s.x;
+    [...bar.children].forEach((el, j) => { el.className = j === target ? 'on' : j < target ? 'done' : ''; });
+    draw = names(stage, s.names.map(([n, p]) => ({ n, p })), toScreen(st), 0, floor);
+  }
+  $('next').onclick = () => go(target + 1);
+  $('prev').onclick = () => go(target - 1);
+  bar.onclick = (e) => { const j = [...bar.children].indexOf(e.target); if (j >= 0) go(j); };
+  $('play').onclick = () => {
+    if (playing) { clearInterval(playing); playing = null; $('play').textContent = '▶ تشغيل'; return; }
+    if (target === STEPS.length - 1) { go(0); t = 0; }
+    $('play').textContent = '❚❚ إيقاف';
+    playing = setInterval(() => { if (target < STEPS.length - 1) go(target + 1); else $('play').click(); }, 3200);
+  };
+  const start = Math.max(1, Math.min(STEPS.length, Number(Q.get('step') || 5))) - 1;
+  go(start); t = start; apply(t);
+  (function loop() {
+    if (Math.abs(t - target) > 0.002) { t += Math.sign(target - t) * Math.min(Math.abs(target - t), 0.025); apply(t); }
+    ctl.update(); st.key.position.copy(st.camera.position).add(new THREE.Vector3(2, 4, 1));
+    st.renderer.render(S, st.camera); draw(); requestAnimationFrame(loop);
+  })();
+}
+if ($('oss')) ossification($('oss'));
+
+await Promise.all(jobs);
+setTimeout(() => { document.body.dataset.ready = '1'; }, 400);
+</script>
+</body>
+</html>

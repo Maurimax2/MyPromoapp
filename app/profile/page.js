@@ -8,6 +8,7 @@ import { standings } from '@/lib/standings';
 import { daysOf } from '@/lib/days';
 import { dayOf } from '@/lib/habit';
 import { friendsOf } from '@/lib/friends';
+import { isPro } from '@/lib/pro';
 import Sign from './Sign';
 import DeleteAccount from './DeleteAccount';
 import Find from './Find';
@@ -49,7 +50,7 @@ export default async function Profile() {
 
   // Real numbers, or none at all — an invented "12 saved" is worse than a 0.
   const since = dayOf(Date.now() - 40 * 86400000);
-  const [saves, rooms, chats, duels, { board, tally }, mydays, circle] = await Promise.all([
+  const [saves, rooms, chats, duels, { board, tally }, mydays, circle, pro] = await Promise.all([
     sb.from('saves').select('*', { count: 'exact', head: true }).eq('person', me.id),
     sb.from('room_members').select('*', { count: 'exact', head: true }).eq('person', me.id),
     sb.from('chats').select('*', { count: 'exact', head: true })
@@ -62,6 +63,7 @@ export default async function Profile() {
     // The days behind the five-week grid, from the server (habits.sql).
     daysOf([me.id], since),
     friendsOf(me.id),
+    isPro(me.id),
   ]);
 
   const mine = tally[me.id] || zero();
@@ -133,6 +135,13 @@ export default async function Profile() {
 
         {/* ================= your things ================= */}
         <div className="me-list">
+          {/* MyPromo Pro: what it adds, paying, and until when. */}
+          <Link href="/pro">
+            <span className="me-list-ic pro-me"><Icon name="sparkle" size={19} /></span>
+            <span className="grow" dir="ltr" style={{ textAlign: 'start' }}>MyPromo Pro</span>
+            {pro && <span className="pro-badge sm">PRO</span>}
+            <Icon name="chev" size={15} />
+          </Link>
           <Link href="/friends">
             <span className="me-list-ic"><Icon name="friends" size={19} /></span>
             <span className="grow">{t('الأصدقاء')}</span>
@@ -175,12 +184,6 @@ export default async function Profile() {
           </Link>
           <LangRow />
           <ThemeToggle row />
-          <Link href="/feed?tour=1">
-            <span className="me-list-ic"><Icon name="sparkle" size={19} /></span>
-            <span className="grow">{t('جولة في التطبيق')}</span>
-            <s>{t('من جديد')}</s>
-            <Icon name="chev" size={15} />
-          </Link>
           <Link href="/points">
             <span className="me-list-ic"><Icon name="award" size={19} /></span>
             <span className="grow">{t('نقاطك بالتفصيل')}</span>

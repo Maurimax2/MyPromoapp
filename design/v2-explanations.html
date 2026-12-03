@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explanations mock-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --page:#E9ECEA; --text:#0D1B16; --muted:#5E6B66; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--page); color: var(--text); font-family: 'Alexandria', system-ui, sans-serif; padding: 32px 16px 64px; }
+  .wrap { max-width: 1400px; margin: 0 auto; display: grid; gap: 28px; }
+  header h1 { font-size: 26px; font-weight: 700; }
+  header p { color: var(--muted); font-size: 14px; margin-top: 6px; max-width: 760px; line-height: 1.6; }
+  .phones { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
+  .pcol { display: grid; gap: 10px; justify-items: center; align-content: start; width: 330px; }
+  .pcol > span { font-size: 13px; font-weight: 600; color: var(--muted); text-align: center; line-height: 1.5; }
+  .phone { width: 330px; height: 700px; border-radius: 44px; background: #0B0B0B; padding: 9px; box-shadow: 0 22px 50px rgba(0,0,0,.2); }
+
+  /* ---- the app ---- */
+  .screen { --olive:#0F4A3B; --olive-pale:#E6F2EC; --clay:#F26B1D; --bg:#F2F4F3; --surface:#fff; --ink:#0D1B16; --ink-2:#5E6B66; --ink-3:#94A19B;
+    --line:#E3E8E5; --line-soft:#EEF1EF; --right:#1F8A5B; --right-bg:#E5F4EC; --wrong:#D8452F; --wrong-bg:#FCEBE7; --gold:#8A6A14; --gold-bg:#FBF4E1;
+    width:100%; height:100%; border-radius:36px; overflow:hidden; position:relative; background:var(--bg); color:var(--ink); display:flex; flex-direction:column; }
+  .screen[dir="rtl"] { font-family:'Alexandria', sans-serif; }
+  .fr { direction: ltr; unicode-bidi: isolate; }
+  .status { height: 34px; flex: none; }
+  .head { background: var(--olive); color: #fff; padding: 6px 16px 14px; border-radius: 0 0 22px 22px; flex: none; display: flex; flex-direction: column; gap: 10px; }
+  .head .row { display: flex; align-items: center; gap: 10px; }
+  .head .row b { font-size: 14px; font-weight: 600; }
+  .head .x { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; }
+  .segs { display: flex; gap: 4px; }
+  .segs i { flex: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.18); }
+  .segs i.ok { background: #7FD6A8; } .segs i.no { background: var(--clay); } .segs i.now { background: rgba(255,255,255,.55); }
+  .body { flex: 1; overflow: hidden; padding: 14px 14px 0; display: flex; flex-direction: column; gap: 10px; }
+  .chip { align-self: flex-start; font-size: 10.5px; font-weight: 600; color: var(--olive); background: var(--olive-pale); padding: 4px 9px; border-radius: 99px; }
+  .stem { font-size: 14.5px; font-weight: 600; line-height: 1.55; }
+  .kind { font-size: 10.5px; color: var(--ink-3); margin-top: -4px; }
+  .opts { display: flex; flex-direction: column; gap: 7px; }
+  .opt { background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; padding: 9px 11px; display: flex; flex-direction: column; gap: 6px; }
+  .opt .top { display: flex; align-items: center; gap: 9px; }
+  .opt .l { width: 24px; height: 24px; border-radius: 8px; background: var(--line-soft); display: grid; place-items: center; font-size: 11.5px; font-weight: 700; flex: none; }
+  .opt .t { flex: 1; font-size: 12.5px; font-weight: 500; line-height: 1.45; }
+  .opt .mk { flex: none; display: flex; }
+  .opt.right { border-color: var(--right); background: var(--right-bg); } .opt.right .l { background: var(--right); color: #fff; }
+  .opt.wrong { border-color: var(--wrong); background: var(--wrong-bg); } .opt.wrong .l { background: var(--wrong); color: #fff; }
+  .opt.missed { border-color: var(--right); border-style: dashed; } .opt.missed .l { background: var(--right); color: #fff; }
+  .opt.dim { opacity: .55; }
+  .opt .why { font-size: 11.5px; line-height: 1.6; color: #2F3B36; padding-inline-start: 33px; }
+  .opt .why b { font-weight: 600; }
+  .tag { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 99px; }
+  .tag.no { background: var(--wrong); color: #fff; } .tag.miss { background: var(--right); color: #fff; }
+  .verdict { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border-radius: 14px; background: var(--wrong-bg); color: var(--wrong); font-size: 12.5px; font-weight: 600; }
+  .idea { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 12px 13px; display: flex; flex-direction: column; gap: 7px; }
+  .idea > span { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; color: var(--gold); }
+  .idea p { font-size: 12px; line-height: 1.65; color: #222; }
+  .keep { background: var(--gold-bg); border-radius: 14px; padding: 9px 12px; font-size: 11.5px; line-height: 1.6; color: #5B4510; }
+  .keep b { font-weight: 700; }
+  .lines { display: flex; flex-direction: column; gap: 6px; }
+  .line { display: flex; gap: 8px; align-items: flex-start; font-size: 11.5px; line-height: 1.55; }
+  .line .l { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; flex: none; color: #fff; background: var(--ink-3); }
+  .line.ok .l { background: var(--right); } .line.no .l { background: var(--wrong); }
+  .line.you { background: var(--wrong-bg); border-radius: 10px; padding: 5px 6px; margin-inline: -6px; }
+  .act { padding: 12px 14px 22px; flex: none; }
+  .go { width: 100%; min-height: 50px; border-radius: 16px; background: var(--olive); color: #fff; border: 0; font: 600 14px 'Alexandria', sans-serif; box-shadow: 0 8px 20px rgba(15,74,59,.25); display:flex; align-items:center; justify-content:center; gap:8px; }
+  .compact .opt { padding: 6px 10px; } .compact .opts { gap: 5px; } .compact .stem { font-size: 13.5px; }
+  .compact .locked, .compact .locked .blur { min-height: 168px; }
+  .fade { position: absolute; inset-inline: 0; bottom: 84px; height: 40px; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
+
+  /* locked */
+  .locked { position: relative; border-radius: 18px; overflow: hidden; min-height: 190px; flex: none; }
+  .locked .blur { min-height: 190px; }
+  .locked .blur { filter: blur(5px); opacity: .7; pointer-events: none; }
+  .lockcard { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 14px;
+    background: linear-gradient(180deg, rgba(242,244,243,.55), rgba(242,244,243,.92)); }
+  .lockcard .ic { width: 42px; height: 42px; border-radius: 14px; background: var(--olive); color: #fff; display: grid; place-items: center; }
+  .lockcard b { font-size: 14px; font-weight: 700; }
+  .lockcard p { font-size: 11.5px; color: var(--ink-2); line-height: 1.6; max-width: 240px; }
+  .pro { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; color: #fff; background: linear-gradient(90deg,#0F4A3B,#1F8A5B); padding: 3px 8px; border-radius: 99px; letter-spacing: .3px; }
+  .sub { margin-top: 2px; min-height: 44px; padding: 0 22px; border-radius: 14px; border: 0; background: var(--clay); color: #fff; font: 600 13.5px 'Alexandria', sans-serif; display: inline-flex; align-items: center; gap: 7px; }
+  .sub small { font-weight: 400; opacity: .85; font-size: 10.5px; }
+
+  .note { background: var(--surface); border: 1px dashed #C9B37A; border-radius: 16px; padding: 12px 13px; display: flex; gap: 10px; align-items: flex-start; }
+  .note .ic { color: var(--gold); flex: none; margin-top: 1px; }
+  .note b { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 3px; }
+  .note p { font-size: 11.5px; color: var(--ink-2); line-height: 1.6; }
+
+  .notes { max-width: 980px; margin: 8px auto 0; background: #fff; border-radius: 18px; padding: 18px 22px; font-size: 14px; line-height: 1.7; color: #2B3531; }
+  .notes h2 { font-size: 16px; margin-bottom: 6px; }
+  .notes li { margin-inline-start: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Explanations on every MCQ: mock-up</h1>
+  <p>A real question (PCEM2 physiologie S1, maladie d'Addison, key A · B · D) answered wrong on purpose: the student ticked A and C. Interface in Arabic, study content in French, as in the app. Screens 1 and 2 are two ways to show the same explanation, for you to choose between.</p>
+</header>
+
+<div class="phones">
+
+<!-- 1 · inline under each option -->
+<div class="pcol">
+<div class="phone"><div class="screen" dir="rtl">
+  <div class="status"></div>
+  <div class="head">
+    <div class="row"><div class="x"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div><b>اختبر نفسك</b><span style="margin-inline-start:auto;font-size:12px;opacity:.8">4 / 10</span></div>
+    <div class="segs"><i class="ok"></i><i class="ok"></i><i class="no"></i><i class="now"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="body">
+    <span class="chip fr">PHYSIOLOGIE S1 · Session normale 2016</span>
+    <div class="stem fr" dir="ltr">Parmi les manifestations suivantes, indiquer celles observées en cas de maladie d'Addison :</div>
+    <div class="verdict"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>الجواب: A · B · D</div>
+    <div class="opts">
+      <div class="opt right"><div class="top"><span class="l">A</span><span class="t fr" dir="ltr">l'hypotension artérielle</span><span class="mk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F8A5B" stroke-width="2.6" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span></div>
+        <div class="why fr" dir="ltr"><b>Exact :</b> hypovolémie par perte de sel.</div></div>
+      <div class="opt missed"><div class="top"><span class="l">B</span><span class="t fr" dir="ltr">l'hyponatrémie</span><span class="tag miss">فاتك</span></div>
+        <div class="why fr" dir="ltr"><b>Exact :</b> perte rénale de Na⁺ et hypersécrétion d'ADH.</div></div>
+      <div class="opt wrong"><div class="top"><span class="l">C</span><span class="t fr" dir="ltr">l'hypokaliémie</span><span class="tag no">اخترته</span></div>
+        <div class="why fr" dir="ltr"><b>Faux :</b> c'est une <b>hyper</b>kaliémie (déficit en aldostérone).</div></div>
+      <div class="opt missed"><div class="top"><span class="l">D</span><span class="t fr" dir="ltr">la mélanodermie</span><span class="tag miss">فاتك</span></div>
+        <div class="why fr" dir="ltr"><b>Exact :</b> l'excès d'ACTH et de MSH issus de la POMC pigmente la peau.</div></div>
+      <div class="opt dim"><div class="top"><span class="l">E</span><span class="t fr" dir="ltr">les accès de paralysie musculaire</span></div>
+        <div class="why fr" dir="ltr"><b>Faux :</b> c'est l'hyperaldostéronisme (Conn).</div></div>
+    </div>
+  </div>
+  <div class="fade"></div>
+  <div class="act"><button class="go">التالي</button></div>
+</div></div>
+<span>1 · The explanation under each option<br>(the student scrolls down through the options)</span>
+</div>
+
+<!-- 2 · one card below -->
+<div class="pcol">
+<div class="phone"><div class="screen" dir="rtl">
+  <div class="status"></div>
+  <div class="head">
+    <div class="row"><div class="x"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div><b>اختبر نفسك</b><span style="margin-inline-start:auto;font-size:12px;opacity:.8">4 / 10</span></div>
+    <div class="segs"><i class="ok"></i><i class="ok"></i><i class="no"></i><i class="now"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="body">
+    <div class="verdict"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>الجواب: A · B · D</div>
+    <div class="idea">
+      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>الشرح</span>
+      <p class="fr" dir="ltr">L'insuffisance surrénale primaire combine un déficit en minéralocorticoïdes (perte de Na⁺, rétention de K⁺) et un excès d'ACTH/POMC (mélanodermie).</p>
+      <div class="lines fr" dir="ltr">
+        <div class="line ok"><span class="l">A</span><span><b>Exact :</b> hypovolémie par perte de sel.</span></div>
+        <div class="line ok"><span class="l">B</span><span><b>Exact :</b> perte rénale de Na⁺ et hypersécrétion d'ADH.</span></div>
+        <div class="line no you"><span class="l">C</span><span><b>Faux :</b> c'est une <b>hyper</b>kaliémie (déficit en aldostérone).</span></div>
+        <div class="line ok"><span class="l">D</span><span><b>Exact :</b> l'excès d'ACTH et de MSH issus de la POMC pigmente la peau.</span></div>
+        <div class="line no"><span class="l">E</span><span><b>Faux :</b> les paralysies hypokaliémiques sont celles de l'hyperaldostéronisme (Conn).</span></div>
+      </div>
+    </div>
+    <div class="keep fr" dir="ltr"><b>À retenir :</b> Addison = hypo-Na⁺, hyper-K⁺, hypotension, peau foncée. Conn = l'inverse pour le K⁺ et la tension.</div>
+  </div>
+  <div class="act"><button class="go">التالي</button></div>
+</div></div>
+<span>2 · One card under the answer<br>(shown scrolled down to it; the options are above, as in screen 3)</span>
+</div>
+
+<!-- 3 · free student: locked -->
+<div class="pcol">
+<div class="phone"><div class="screen compact" dir="rtl">
+  <div class="status"></div>
+  <div class="head">
+    <div class="row"><div class="x"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div><b>اختبر نفسك</b><span style="margin-inline-start:auto;font-size:12px;opacity:.8">4 / 10</span></div>
+    <div class="segs"><i class="ok"></i><i class="ok"></i><i class="no"></i><i class="now"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="body">
+    
+    <div class="stem fr" dir="ltr">Parmi les manifestations suivantes, indiquer celles observées en cas de maladie d'Addison :</div>
+    <div class="opts">
+      <div class="opt right"><div class="top"><span class="l">A</span><span class="t fr" dir="ltr">l'hypotension artérielle</span><span class="mk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F8A5B" stroke-width="2.6" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span></div></div>
+      <div class="opt missed"><div class="top"><span class="l">B</span><span class="t fr" dir="ltr">l'hyponatrémie</span><span class="tag miss">فاتك</span></div></div>
+      <div class="opt wrong"><div class="top"><span class="l">C</span><span class="t fr" dir="ltr">l'hypokaliémie</span><span class="tag no">اخترته</span></div></div>
+      <div class="opt missed"><div class="top"><span class="l">D</span><span class="t fr" dir="ltr">la mélanodermie</span><span class="tag miss">فاتك</span></div></div>
+      <div class="opt dim"><div class="top"><span class="l">E</span><span class="t fr" dir="ltr">les accès de paralysie musculaire</span></div></div>
+    </div>
+    <div class="locked">
+      <div class="idea blur"><span>الشرح</span><p class="fr" dir="ltr">L'insuffisance surrénale primaire combine un déficit en minéralocorticoïdes et un excès d'ACTH…</p><p class="fr" dir="ltr">C — Faux : c'est une hyperkaliémie…</p></div>
+      <div class="lockcard">
+        <span class="pro">PRO</span>
+        <b>يتطلّب MyPromo Pro</b>
+        <p>لماذا كل خيار صحيح أو خطأ، في كل سؤال تخطئ فيه.</p>
+        <button class="sub">اشترك <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div class="act"><button class="go">التالي</button></div>
+</div></div>
+<span>3 · A student without Pro<br>(the answer stays free; «اشترك» opens the website in the browser)</span>
+</div>
+
+<!-- 4 · key under review -->
+<div class="pcol">
+<div class="phone"><div class="screen" dir="rtl">
+  <div class="status"></div>
+  <div class="head">
+    <div class="row"><div class="x"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div><b>اختبر نفسك</b><span style="margin-inline-start:auto;font-size:12px;opacity:.8">7 / 10</span></div>
+    <div class="segs"><i class="ok"></i><i class="ok"></i><i class="no"></i><i class="ok"></i><i class="ok"></i><i class="ok"></i><i class="now"></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="body">
+    <span class="chip fr">BIOCHIMIE · Biochimie clinique</span>
+    <div class="stem fr" dir="ltr">Quelle est la valeur de la volémie chez l'adulte normal par rapport au poids du corps ?</div>
+    <div class="opts">
+      <div class="opt dim"><div class="top"><span class="l">A</span><span class="t fr" dir="ltr">20 % du poids du corps</span></div></div>
+      <div class="opt right"><div class="top"><span class="l">B</span><span class="t fr" dir="ltr">60 à 65 % du poids du corps</span><span class="mk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F8A5B" stroke-width="2.6" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span></div></div>
+      <div class="opt wrong"><div class="top"><span class="l">C</span><span class="t fr" dir="ltr">10 % du poids du corps</span><span class="tag no">اخترته</span></div></div>
+      <div class="opt dim"><div class="top"><span class="l">D</span><span class="t fr" dir="ltr">80 % du poids du corps</span></div></div>
+    </div>
+    <div class="note">
+      <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg></span>
+      <div><b>هذا الجواب قيد المراجعة</b><p>نشكّ في أنّ الجواب المعتمد خاطئ، والأساتذة يراجعونه. لم يُحسب عليك.</p></div>
+    </div>
+  </div>
+  <div class="act"><button class="go">التالي</button></div>
+</div></div>
+<span>4 · A question whose key looks wrong<br>(no explanation until staff decide, and it doesn't count against the student)</span>
+</div>
+
+</div>
+
+<div class="notes">
+  <h2>What to decide</h2>
+  <ul>
+    <li><b>1 or 2.</b> Screen 1 puts each line under its option, so the student sees why C is wrong right on C — but the question gets long and has to be scrolled. Screen 2 keeps the options as they are and adds one card with the idea, the lines, and «À retenir».</li>
+    <li><b>What stays free.</b> In screen 3 the right answer (green / «فاتك» / «اخترته») stays free; only the why is Pro.</li>
+    <li><b>Doubtful keys.</b> Screen 4 shows one of the 496 flagged questions (blood volume keyed as 60–65 % of body weight, which is total body water; the real answer, about 7–8 %, is not even among the options). Instead of hiding it, it tells the student the key is being checked and does not count it as wrong.</li>
+  </ul>
+</div>
+</div>
+</body>
+</html>

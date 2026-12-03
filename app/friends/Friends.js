@@ -6,6 +6,7 @@
 // friends, ordered by the streak they are keeping, which is the reason to
 // look at this list at all.
 
+import BackButton from '@/components/BackButton';
 import { useState } from 'react';
 import Link from '@/components/Link';
 import { useRouter } from 'next/navigation';
@@ -64,7 +65,7 @@ export default function Friends({ friends, asked, sent, off }) {
     <>
       <header className="head">
         <div className="head-row">
-          <Link href="/profile" className="icobtn" aria-label={t('رجوع')}><Icon name="chevR" size={19} /></Link>
+          <BackButton fallback="/profile" size={19} />
           <div className="grow">
             <div className="head-t">{t('الأصدقاء')}</div>
             {friends.length > 0 && <div className="head-s">{`${friends.length} ${friends.length === 1 ? t('صديق') : t('أصدقاء')}`}</div>}

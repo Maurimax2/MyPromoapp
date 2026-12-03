@@ -21,7 +21,9 @@ export async function GET(request) {
   // The link they came for, when it is one of ours and they are let in: a path
   // inside the app, never another site and never the door itself.
   const next = new URL(request.url).searchParams.get('next');
-  const safe = next && /^\/rooms\/join\/[A-Za-z0-9_-]+$/.test(next);
+  // A room's link, or /pro (opened in the phone's browser from a lock, where
+  // the student is not signed in yet). Nothing else: an open redirect is not.
+  const safe = next && (/^\/rooms\/join\/[A-Za-z0-9_-]+$/.test(next) || next === '/pro');
   if (safe && where === homeFor(profile)) return NextResponse.redirect(new URL(next, originOf(request)));
   return NextResponse.redirect(new URL(where, originOf(request)));
 }

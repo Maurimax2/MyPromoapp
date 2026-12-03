@@ -28,6 +28,8 @@ necessity, not a preference.
 - **All study content is French.** Lecture titles, chapter names where they
   name material, MCQs, flashcards, answer explanations, notes. Always.
 - **`S1` and `S2` are never translated.** That is what students say.
+- **Nor are Laboratoire, Flashcards and QCM** (owner, 2026-12-03), in either
+  interface. «اختبر نفسك» is called QCM.
 - Module and lecture names stay in French, exactly as they appear in Drive.
 - Never write a medical or anatomical term in Arabic. Nobody uses them.
 
@@ -69,25 +71,16 @@ necessity, not a preference.
 
 ## Subject pictures
 
-- **A subject is shown as its banner (`components/SubjectBanner.js`)**, the
-  owner's pick of 2026-10 after rejecting stock medical drawings: two shades
-  of the subject's hue, faint rings from the far corner, the subject's
-  drawing on a frosted tile with the same drawing large and faint behind it,
-  the name in French, and the student's progress when the planner knows it.
-- **A subject's picture is a drawing of its field, not a 3D render**
-  (owner, 2026-10-29: «not fitting all the subjects»). A render exists only
-  for a part of the body, so ORL, chimie analytique or médecine du travail
-  landed on cells. `glyphOf` in `lib/subjectArt.js` reads the name —
-  most specific first — and `components/SubjectGlyph.js` draws it: Phosphor
-  duotone, plus lungs, kidney, stomach, molecule, cell, bacterium and morula
-  drawn on Phosphor's grid. Every catalogued subject maps to one; check a new
-  year's names against `glyphOf` and add a rule rather than let one fall to
-  the book. `SubjectTile` is the same drawing as a square, for lists. The
-  renders stay for anatomy regions and lessons only.
-- Banners scroll sideways, one at a time, the next one peeking so a thumb
-  knows there is more.
-- The model hangs off the far edge and the name sits at the start, in logical
-  properties, so French mirrors it.
+- **A subject is a pale card of its colour with a drawn object**
+  (`components/SubjectBanner.js`, owner 2026-12-03). **Never a 3D render for a
+  subject** — refused twice (2026-10-29, 2026-12-03). Renders stay for anatomy
+  regions and lessons, the histology lab and «Anatomie 3D».
+- `glyphOf` in `lib/subjectArt.js` reads the field off the subject's name, most
+  specific first; `public/subjects/<glyph>.svg` is its object, written by
+  `scripts/subject-art.mjs` in the family of `components/ProArt.js`. Every
+  catalogued subject maps to one; check a new year's names and add a rule (and
+  a drawing) rather than let one fall to the book. `SubjectTile` is the same
+  object as a square, for lists.
 
 ## Design
 
@@ -690,8 +683,8 @@ missing from both sources, and is not faked:
   have studied. The card, the weekend recap and the evening reminder's question
   went with it; `lib/daily.js` and `/api/daily` remain only because old answers
   still count toward points.
-- The welcome (`components/Welcome.js`) is shown once per phone and again from
-  أنا ← جولة في التطبيق.
+- **There is no welcome tour** (owner, 2026-12-03: a leftover of the very first
+  version). Do not bring one back.
 
 ## النشاط
 
@@ -1002,6 +995,57 @@ missing from both sources, and is not faked:
 - **«موادك» is always the student's own year.** It used to follow the year
   being browsed (the cookie الدراسة sets), so one peek at another year left
   that year's subjects on the home screen.
+- **PCEM1 and PCEM2 open on two banners** (owner, 2026-12-02, on
+  `design/home-banners/`): «Laboratoire d'histologie» (their own year's lab:
+  the «المختبر» tab of their S1 histology) and «Anatomie 3D» (Le corps
+  entier), first thing on the sheet, above «موادك». `components/FeatureBanners.js`.
+  A title and a picture only — no line under the title, no button: the whole
+  banner is the link. Anatomie 3D is the app's own body three times, from the
+  shoulders up, skin in front, then muscles, then vessels on the skeleton
+  (`public/home/`, rendered from the body viewer); nothing below the chest.
+  This brings 3D back to الرئيسية as one door to the whole body, not a list
+  of models: the lessons stay under their lectures.
+
+## Les dents (dental anatomy, PCED)
+
+- **For the dental years** (owner, 2026-11-25): PCED2's dental anatomy, and
+  PCED1's dental students, who read medicine's PCEM1 ANATOMIE and find
+  «Les dents» added at the end of its Atlas tab — medical students do not.
+  A subject has an Atlas tab if it is ANATOMIE (by id) or its name says
+  anatomie dentaire / morphologie dentaire / odontologie (`isAnatomySubject`).
+- **The models are Dental Scope's** (github.com/Yoosseph/dental-scope, clone in
+  `../dental-scope`): 32 permanent teeth, maxillae, mandible, gums, built on
+  BodyParts3D — models **CC BY-SA 2.1 JP**, code MIT. `scripts/carve-dents.mjs`
+  carves them into the set `dents` (`lib/anatomy/body.js`, DENTS), the mandible
+  10° open so both arches show their biting surfaces. Under 1 MB.
+- **A tooth carries its FDI number (`f`)**, said first in its name, searched
+  («36»), and shown on the selected tooth with its Universel and Palmer
+  numbers (`universalOf`, `palmerOf`). Teeth are coloured by group.
+- **Descriptions are written** in `lib/anatomy/notes-body/dents.js`, one per
+  kind of tooth, under Couronne · Racines · Canaux · Éruption plus the body's
+  headings. The carve refuses a structure without one. **Not yet reviewed by a
+  dentistry teacher** — that is owed.
+- **The teeth in the arches are real scans** (owner, 2026-11-25: «replace the
+  arch teeth»): the University of Dundee School of Dentistry's 16 permanent
+  tooth types (Sketchfab, **CC BY 4.0**), downloaded to `../dundee` and
+  unpacked in `../dundee/x/<name>/`. Each scan comes at its own scale and
+  angle, so `scripts/dundee-teeth.mjs` fits it by shape onto Dental Scope's
+  tooth in the same place — principal axes, every matching and both hands,
+  then closest points — and the other side is its mirror. Fits run 0.5–1.0 mm
+  (two people's teeth differ that much); past 1.2 mm the carve keeps Dental
+  Scope's tooth and says so. Carve with `--dundee ../dundee`. The jaws and
+  gums stay Dental Scope's; the credit line names both.
+- Sketchfab hands its files only to a signed-in browser, through short-lived
+  signed links (a few minutes), and throttles many requests at once: fetch
+  them a few at a time.
+- What is still to come, from sources already checked (all CC BY, commercial
+  use allowed): Dundee's 10 primary teeth, its Carabelli and two-canal molar
+  variants (downloaded, not yet used) and its full dentition; Melbourne Dental
+  School's mixed-dentition mandible and bisected incisor. Every scanned-occlusion dataset found
+  (Bits2Bites, Teeth3DS) is NonCommercial: Angle classes can only be
+  schematic. Dundee's endodontic models are all rights reserved.
+- `design/dents/` is the mock-up the owner approved; its models and three.js
+  copy (21 MB) are not committed.
 
 ## Planches d'anatomie (/anatomie/planches)
 
@@ -1018,3 +1062,207 @@ missing from both sources, and is not faked:
 - `scripts/fetch-planches.mjs` writes `public/planches/<id>.webp` (1600 px) and
   a thumbnail, caching the originals in `../servier`. The credit and a link to
   the source are under every plate.
+
+## Le laboratoire d'histologie («المختبر»)
+
+- **The owner's idea (2026-11-26), approved on the mock-up in `design/histo/`**:
+  every lecture of histologie générale says what it is studied with — real
+  slides under a microscope, a tissue in 3D, a mechanism played step by step
+  (ossification, hématopoïèse…). Histology subjects with a lab get a
+  «المختبر» tab and a «مجهر» chip under each lecture that has one
+  (`lib/histo/lab.js`, by name and year: PCEM1 and PCEP1 S1 so far).
+- **The slides are GTEx's**: healthy human tissue, H&E, 39 organs, about
+  25,000 slides, every one **CC BY 4.0** in the NCI Imaging Data Commons. The
+  credit is on the screen.
+- **The phone reads them straight from the archive.** The IDC keeps them as
+  DICOM on a public Amazon bucket that answers byte ranges to any web page; a
+  level of a slide is one file of JPEG tiles behind an offset table.
+  `lib/histo/dicom.js` fetches the table once per level, then one range per
+  tile. Nothing is copied, stored or relayed: a student zooming costs Vercel
+  and Supabase nothing, and has the whole slide at every level, not a
+  cut-out. `scripts/histo/slides.py` (Python: `idc-index`, `pydicom`) writes
+  `lib/histo/slides.json`, where each level's table and tiles start.
+- **Open a slide at ×10 or wider.** Every tile is a request to Amazon, from
+  wherever the student is; a field opened at ×40 is thirty-odd of them before
+  it is sharp.
+- **A name points at a place chosen by looking**, in the slide's own
+  full-resolution pixels: the field was fetched and gridded, and the point put
+  on the cells. Moving a name means looking again.
+- **Every word is the course's.** The PCEM1 poly «Les tissus fondamentaux du
+  corps» and the lecture «Les épithéliums»; for what lies under an epithelium
+  in an organ, the PCEM2 lecture of that organ (Dr Chakroun's «Le système
+  digestif», «La peau et ses annexes»). A name the course does not describe
+  has no description rather than one written from elsewhere.
+- **Names in a column down the side, a line to the place**, as in anatomy.
+  The line is light over dark, so it reads on any stain. Choosing a name
+  brings its place into the part of the screen the sheet leaves free.
+- The microscope is OpenSeadragon (BSD), imported on that screen only. The
+  bottom bar is hidden there, as on the anatomy viewer.
+- No open collection has sections of bone, cartilage or marrow, nor any
+  animated mechanism: those are drawn by us, from the course. Michigan's,
+  VCU's and Allen Cell's material is NonCommercial — out.
+- **Histologie spéciale (PCEM2) is a lab per system** (owner, 2026-11-28: the
+  first prototype «was good as a prototype» but «not like an actual lab» — it
+  «needs to be interactive as fuck»). `components/SystemLab.js`: the organ in
+  3D and every structure a door to the level under it — for L'appareil
+  urinaire: rein → néphron → corpuscule → barrière de filtration, and
+  l'urothélium — a turret of levels along the top (×1, ×40, ×400, ×20 000),
+  diving flies into the structure and opens the next scene coming out of it.
+  Touching a structure names it with the course's sentences and its page;
+  «الآليات» plays a mechanism step by step in its scene (contre-courant, rénine
+  et macula densa, barrière, ADH, vascularisation, urothélium vide/plein with
+  a slider), «اختبار» asks where a structure is.
+- **The polycopié is the source, not the depot** (owner: «the polycopiés are
+  where the dense material is»). PCEM2's is Pr Nozha Chakroun's seven numbered
+  lectures. Every sentence in `lib/histo/systems/<system>.js` is hers, copied,
+  with its page; histophysiology the course teaches (rénine, EPO, vitamine D3,
+  ADH, aldostérone) is in it — it is the exam. Mechanisms are her sentences
+  one per step, never a paraphrase.
+- **The scenes are drawn in code** (`lib/histo/scenes/<system>.js`, three.js,
+  engine `lib/histo/lab3d.js`): no open atlas has a kidney cut open with its
+  pyramids, a nephron by segments or a barrier in three layers. Schematic, and
+  the credit line says so. A part is registered with `kit.mat`/`kit.add`; its
+  name floats at an anchor; a sheet open slides the picture up (a view
+  offset), as in the anatomy viewer.
+- **A level can be drawn in several versions** (`variants`): the digestive
+  wall is one scene shown as œsophage, estomac, intestin grêle or côlon, because
+  the course teaches the same five tunics and what each segment changes. A
+  part says what it adds in a segment (`v`) and where it exists (`only`); a
+  dive or a mechanism can name the segment it opens.
+- Built so far: L'appareil urinaire, L'appareil digestif (tube, paroi,
+  glande fundique, villosité) and Le système respiratoire (arbre, paroi in
+  trachée/bronche/bronchiole, épithélium and its escalator, acinus and its two
+  circulations, septum and the air-blood barrier), and Les glandes annexes
+  (organs, salivary acini, hepatic lobule, hepatocyte at its sinusoid,
+  pancreas with an islet), and La peau et ses annexes (skin block, epidermis,
+  pilosebaceous unit, sweat glands, mammary gland through the stages of
+  life — a mechanism whose steps walk the variants), and Le système lymphoïde
+  (organs in a body, follicle, thymic lobule, lymph node, spleen), and Les
+  glandes endocrines (hypothalamo-pituitary axis, anterior lobe, thyroid at
+  rest and overactive, parathyroid and bone, adrenal): all seven systems of
+  PCEM2's polycopié. A mechanism's slider may start where it says
+  (`slider.start`): the blood sugar starts normal. A see-through shell (the
+  lungs) lets a tap through to what is solid inside it. Shared builders are in
+  `lib/histo/scenes/common.js`.
+- **How the lab reads** (owner, 2026-11-29, after testing on his phone):
+  - Opening a level, the model sways by itself for a few seconds and every
+    structure is named in a column at the side with a line and a dot to it,
+    like a plate. It turns in every direction.
+  - Touching a structure makes it glow and everything else see-through, so
+    what was touched is unmistakable.
+  - Panels open at the side, never over the bottom; the model slides to the
+    other side and the names gather there.
+  - A mechanism plays the moment it opens: each step's sentence is written
+    out as you read, its structure named with its line while the rest fades,
+    then the next step follows on its own — pause, back, forward, restart.
+- No TP slide list exists (exams are not only MCQs); slides are for
+  knowledge, and TPs may start this year.
+- **The microscope chapter «Les épithéliums» is out of the lab** (owner,
+  2026-12-03); «Les épithéliums en 3D» is the one that stays. Do not bring the
+  slides back as a chapter. What is written above about slides describes code
+  still in the repository (`Microscope.js`, `dicom.js`) that no card opens.
+- **Le tissu osseux** (2026-12-03) is copied from the «Polycopié d'histologie
+  P1», pp. 33–45: seven levels from the whole bone to both ossifications. A part
+  taken from another lecture names it in `src`.
+- **The lab asks to turn the phone at every opening**, to everybody; «تابع
+  عموديًا» lasts until the student leaves and is never remembered.
+- Sideways, the panel's height is worked out from the screen (`.hl-side`): a
+  percentage did not hold it, and the play buttons left the screen.
+
+## The home screen in the Pro page's style (owner, 2026-12-03)
+
+- The owner finds `/pro` beautiful and wants its look through the whole app,
+  **الرئيسية first as the test**: deep green head, one white card, pastel cards
+  with cut-out pictures, orange for the one button.
+- **The program is one an AI makes** (owner, 2026-12-03), and that is true:
+  Claude graded every first-semester lecture by how much work it needs
+  (`lib/plan-weights.json`), and `lib/plan-core.js` lays the plan out from
+  that and the student's answers. A new semester's lectures must be graded too.
+  The teaser (`app/plan/Offer.js`) shows the first days of a real one. Home's
+  schedule card button opens it, never «continue reading».
+- **Pro's explanations are sold as «QCM justifié»**, never «Justification».
+- It has everything, the schedule first: `app/feed/Today.js` mixes the
+  faculty's lectures with the student's own برنامج المراجعة sessions, which
+  `Planner.js` leaves on the phone (`mp-plan-days`, removed on sign-out) so the
+  home screen asks the server for nothing more. This replaces the banners
+  above and the old «nothing may lead where…» row of tools.
+- **The days left before the exams are blurred under an eye** until touched:
+  many students would rather not know. Blurred again at every opening.
+- «جديد» sits above Flashcards and «Pro» above what is paid, on الرئيسية.
+- **Each year sees its own pictures**: bone and the arm in first year, the
+  kidney and the whole head and neck in PCEM2 (`scripts/body-picture.mjs`, a
+  picture never cut off). PCED1 and PCEP1 study medicine's first year and get
+  its two cards; **PCED2 gets one, Anatomie dentaire, free** — no histology.
+- **Anatomie 3D opens on what the year is taught** (owner, 2026-12-03;
+  `lib/anatomy/program.js`): the limbs in first year, the head and neck in
+  second, the trunk and pelvis from March. Its systems (Myologie, Ostéologie,
+  Angiologie, Neurologie…) are a row over the model, its lessons a button in the
+  dock, «Corps entier» one tap away. The Atlas tab's own door still opens the
+  whole body (`?entier=1`).
+- **Every back arrow is `BackButton`**: it returns to the screen the student came
+  from, never a fixed parent — a link up landed on الدراسة from the flashcards.
+  A subject keeps its tab in its address and its open chapter for the session.
+- **The histology lab opens for everybody and is locked inside**
+  (`components/LabGate.js`): a student without Pro gets the model whole, all its
+  levels, and the list of mechanisms; **the names are what is locked** — blurred,
+  with a lock. No panel is open beside the model at first. Without Pro, «Pro»
+  sits on the top edge of every system's card, as on الرئيسية; the cards'
+  pictures have no background.
+- **A deck is named by what is in it, never by its file** (owner, 2026-12-03):
+  `lib/deck-names.json`, made by `scripts/cards/names.mjs`. Copies of one
+  polycopié are held. **Biochemistry is one deck per topic** (PCEM1, PCEM2;
+  rewritten 2026-12-03). Its lectures are mostly scans, so the answers are
+  checked word by word (`words` in the deck). One lecture file holds one deck:
+  two years sharing a file share its deck, or the second import overwrites it.
+- **«اصنع برنامجك» without Pro shows the student's own day** (`app/plan/Offer.js`),
+  what it does for them, and اشترك.
+- **No flashcards for anatomy in first and second year, nor PCEM2's physiology**
+  (too few; owner, 2026-12-03). They wait in `data/cards/held/`, which the import
+  does not read.
+- **«Feuille de réponses»** is said in French in both interfaces.
+- **PCEM2 students also have PCEM1's lab**, below their own.
+
+## MyPromo Pro (owner, 2026-12-03)
+
+- **Only what is new is paid.** Everything free stays free. Pro is the
+  Justification on every MCQ (free sees its first two lines, the rest blurred —
+  the words never leave the server), the histology lab, the mock exams and the
+  study planner. Staff see all of it, to check it.
+- **200 MRU a month**, sent to 33063008 by Bankily, Masrvi or Sedad
+  (`lib/pro.js`). The student uploads the receipt on `/pro`; it goes to the
+  private bucket `receipts`; اللوحة ← الاشتراكات shows it big and «افتح Pro
+  لشهر» adds a month from the end of the one already paid, or refuses with a
+  reason the student is shown. Pro ends by itself.
+- **Pro is never a column on `profiles`**: a student may update their own row.
+  `pro`, `pro_requests`, `explanations`, `exam_attempts` and `plans` have RLS
+  on and no policy (`supabase/pro.sql`); only the server's key reads them.
+- A lock says «يتطلّب MyPromo Pro» and «اشترك» opens `/pro` in the phone's
+  browser (the owner accepted the store risk). `/pro` survives the sign-in
+  there (middleware, `/auth/home`).
+- The payment logos are drawn stand-ins until the owner sends the real ones.
+
+## امتحان تجريبي
+
+- **Only questions past exams asked** — never one written here (owner,
+  2026-12-03), papers whose key Claude worked out included. 45, 60 or 75
+  questions, always 1h30, the booklet and a pull-up sheet of circles.
+- Chapters get places by how often exams asked them; inside a chapter a
+  question asked year after year is likelier. Weighted, so no two papers are
+  the same paper (`lib/exam.js`).
+- **The answer sheet follows the finger** (owner, 2026-12-03): its green head
+  stays up at the bottom, big; pulled up, pushed down from the head or from the
+  paper at its top (`Drawer` in `components/Exam.js`).
+
+## برنامج المراجعة
+
+- **The plan is never stored.** `plans` keeps what the student said and did —
+  answers, where they are in each lecture, what they finished, what they moved
+  — and `lib/plan-core.js` lays it out on the phone every time, from today, so
+  a missed evening moves the rest along.
+- Learn a lecture, its QCM two days later, a second round in the time left, a
+  mock exam of each subject in the last five days. A plan that does not fit
+  says how much is left over rather than cramming.
+- The exams are on **2 February 2027** (`EXAM_DATE`); the plan is the first
+  semester's subjects. Change both for the next session.
+- No reminders yet: a reminder is a timer on the server, and the free plan
+  cannot afford one per student.

@@ -12,6 +12,7 @@
 // keeps, so it works the moment you finish a quiz rather than after a round
 // trip, and the server copy is what carries it to your next phone.
 
+import BackButton from '@/components/BackButton';
 import { useEffect, useState } from 'react';
 import Link from '@/components/Link';
 import Icon from '@/components/Icon';
@@ -27,12 +28,19 @@ export default function ReviewScreen({ all }) {
   // localStorage is not there during the server render, so nothing is decided
   // until the page is running in the browser.
   useEffect(() => {
-    const ids = new Set(dueIds());
-    setState({
-      due: all.filter((q) => ids.has(q.id)),
-      tracked: trackedCount(),
-      count: dueCount(),
-    });
+    const due = dueIds();
+    const ids = new Set(due);
+    const questions = all.filter((q) => ids.has(q.id));
+    setState({ due: questions, tracked: trackedCount(), count: dueCount() });
+    // Flashcards you did not know (البطاقات) are in the same schedule as
+    // `card:<id>`; their words are asked for only when some are due.
+    const cards = due.filter((id) => id.startsWith('card:')).map((id) => id.slice(5));
+    if (!cards.length) return undefined;
+    let gone = false;
+    fetch(`/api/cards?ids=${cards.join(',')}`).then((r) => r.json()).then(({ cards: got = [] }) => {
+      if (!gone && got.length) setState((s) => ({ ...s, due: [...s.due, ...got] }));
+    }).catch(() => {});
+    return () => { gone = true; };
   }, [playing]);
 
   if (playing && state?.due.length) {
@@ -50,7 +58,7 @@ export default function ReviewScreen({ all }) {
     <>
       <header className="head">
         <div className="head-row">
-          <Link href="/feed" className="icobtn" aria-label={t('رجوع')}><Icon name="chevR" size={19} /></Link>
+          <BackButton fallback="/feed" size={19} />
           <div className="grow">
             <div className="head-t">{t('المراجعة')}</div>
             <div className="head-s">
@@ -80,7 +88,7 @@ export default function ReviewScreen({ all }) {
             <div className="empty-t">
               {state.tracked ? t('لا شيء حان وقته') : t('لا شيء للمراجعة بعد')}
             </div>
-            <Link href="/quiz" className="btn g" style={{ maxWidth: 240 }}>{t('اختبر نفسك')}</Link>
+            <Link href="/quiz" className="btn g" style={{ maxWidth: 240 }}>QCM</Link>
           </div>
         )}
       </div>

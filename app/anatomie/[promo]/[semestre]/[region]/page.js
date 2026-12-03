@@ -6,7 +6,7 @@ import { currentProfile } from '@/lib/supabase/server';
 import { subjectsOf } from '@/lib/catalogue';
 import { CREDIT, bundleOf } from '@/lib/anatomy/bundles';
 import { regionOf } from '@/lib/anatomy/curriculum';
-import { lessonOf } from '@/lib/anatomy/lessons';
+import { lessonOf, isAnatomySubject } from '@/lib/anatomy/lessons';
 import { PLANCHES } from '@/lib/anatomy/planches';
 
 // One lesson of anatomy: the part of the body a lecture is about, in 3D, with
@@ -20,13 +20,11 @@ import { PLANCHES } from '@/lib/anatomy/planches';
 // old link that names a region still opens it.
 export const dynamic = 'force-dynamic';
 
-const ANATOMY = /(^|-)anatomie(-s\d)?$/i;
-
 /** The subject this lesson belongs to, for the way back. */
 async function subjectOf(promo, semester) {
   try {
     const rows = await subjectsOf(String(promo).toLowerCase());
-    const m = rows.find((r) => ANATOMY.test(r.id) && String(r.semester).toUpperCase() === semester);
+    const m = rows.find((r) => isAnatomySubject(r.id, r.name) && String(r.semester).toUpperCase() === semester);
     return m ? `/archive/${m.id}?tab=atlas` : '/study';
   } catch {
     return '/study';

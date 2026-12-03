@@ -12,13 +12,13 @@
 // so the same component draws in server components and client ones alike.
 
 import {
-  Archive, ArrowCounterClockwise, ArrowsClockwise, Atom, Baby, Bell, BookmarkSimple, BookOpenText, CalendarDots,
+  Archive, ArrowCounterClockwise, ArrowSquareOut, ArrowsClockwise, Atom, Baby, Bell, BookmarkSimple, BookOpenText, CalendarDots,
   CaretLeft, CaretRight, ChatCircle, ChatsCircle, Check, CheckCircle, ClockCountdown, CornersIn, CornersOut,
   Crosshair, Crown, Cube, DotsThree, DownloadSimple, Exam, Eye, EyeSlash, FileText, Fire, Flag, Flask, Gear, GoogleLogo, Heart,
   House, Image, Lightbulb, Lightning, ListBullets, LockSimple, MagnifyingGlass, MagnifyingGlassMinus, MagnifyingGlassPlus, MapPin,
   Microphone, MicrophoneSlash, Microscope, Minus, Notebook, Palette, PaperPlaneTilt, Person, Plus, Prohibit, ShareNetwork, ShieldCheck, SignOut, Sparkle, SpeakerHigh, Sword,
   Megaphone, Moon, Sun, Translate, Trash, Trophy, User, UserCheck, UserPlus, UsersThree, VideoCamera, VideoCameraSlash, Warning, X, XCircle,
-  Stack, Target, Images, Bone, Brain, Ear, Tooth, Hand, Heartbeat, Drop, Skull, Knife, ArrowsLeftRight,
+  Stack, Target, Images, Play, Pause, Tag, Bone, Brain, Ear, Tooth, Hand, Heartbeat, Drop, Skull, Knife, ArrowsLeftRight,
   Highlighter, PenNib, Eraser, NoteBlank, SquaresFour, ArrowUUpLeft,
 } from '@phosphor-icons/react/dist/ssr';
 
@@ -26,6 +26,7 @@ const ICONS = {
   home: House, book: BookOpenText, archive: Archive, user: User, search: MagnifyingGlass,
   // `chev` points the way you go in a right-to-left screen, `chevR` the way back.
   chev: CaretLeft, chevR: CaretRight,
+  play: Play, pause: Pause, tag: Tag,
   plus: Plus, minus: Minus, bell: Bell, heart: Heart, msg: ChatCircle, msgs: ChatsCircle,
   dots: DotsThree, clock: ClockCountdown, person: Person, flask: Flask, micro: Microscope,
   shield: ShieldCheck, atom: Atom, baby: Baby, alert: Warning, file: FileText,
@@ -35,7 +36,7 @@ const ICONS = {
   box: Cube, rotate: ArrowsClockwise, list: ListBullets, palette: Palette, focus: Crosshair,
   pin: MapPin, eye: Eye, eyeOff: EyeSlash, download: DownloadSimple, moon: Moon, sun: Sun, video: VideoCamera,
   award: Trophy, swords: Sword, calendar: CalendarDots, flame: Fire, crown: Crown, lock: LockSimple,
-  sparkle: Sparkle, bulb: Lightbulb, again: ArrowCounterClockwise, bolt: Lightning, share: ShareNetwork,
+  sparkle: Sparkle, bulb: Lightbulb, external: ArrowSquareOut, again: ArrowCounterClockwise, bolt: Lightning, share: ShareNetwork,
   google: GoogleLogo, mic: Microphone, micOff: MicrophoneSlash, camOff: VideoCameraSlash, speaker: SpeakerHigh,
   // An answer marked: the circled forms, filled, so right and wrong read at a glance.
   right: CheckCircle, wrong: XCircle,

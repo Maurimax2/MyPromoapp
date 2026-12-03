@@ -112,9 +112,9 @@ export default function PostFile({ m, subject, shades }) {
          onClick={tap}>
         <span className="grow">
           <b dir="ltr">{m.name || t('ملف')}</b>
-          <span dir="ltr">{mb(m.bytes)}</span>
+          <span dir="ltr">{['PDF', mb(m.bytes)].filter(Boolean).join(' · ')}</span>
         </span>
-        <span className="pv-paper" aria-hidden="true"><i /><i /><i /><i /><i /></span>
+        <img src={`/subjects/${shades.glyph}.svg`} alt="" draggable="false" />
       </a>
 
       {look && (

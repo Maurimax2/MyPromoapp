@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // A second copy beside a running one (a phone test) builds elsewhere.
+  distDir: process.env.NEXT_DIST || '.next',
+
   // pdf.js loads its own worker by a runtime import. Bundled into the server
   // build that import resolves to a chunk that does not exist, and reading a
   // paper fails with `Setting up fake worker failed`. Left external, Node

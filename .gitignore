@@ -31,3 +31,11 @@ ios/App/App/capacitor.config.json
 # The laptop app: WebView2 libraries fetched by build.mjs, and its scratch output.
 native/windows/build/
 native/windows/dist/
+
+# The dental mock-up's copies of Dental Scope's models and three.js (design/dents).
+design/dents/models/
+design/dents/vendor/
+# The histology mock-up's zoomable slide (19 MB of tiles, cut from GTEx by a
+# script), and its full-size screenshots (the side-by-side JPEGs are kept).
+design/histo/slides/*_files/
+design/histo/shots/*.png

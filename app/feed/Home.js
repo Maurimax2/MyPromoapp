@@ -2,14 +2,11 @@
 
 // الرئيسية.
 //
-// The v2 home (owner's pick, 2026-10): a green head that says who you are and
-// the one thing to do now, four shortcuts — test, challenge, summaries, rooms,
-// each carrying what is waiting there — then your subjects as banners, one at
-// a time, and under them what your promo is saying.
-//
-// Duels, rooms and the next lecture used to be sections of their own here.
-// The challenge and the rooms are a tap away with their count on the
-// shortcut; the faculty's timetable is not trusted enough to lead the screen.
+// The look of the Pro page (owner, 2026-12-03: «I would prefer to have this
+// consistent throughout the whole app»; the home «needs to have everything»,
+// the schedule first): a deep green head with how long is left and today's
+// schedule on a white card, then the histology lab and Anatomie 3D, the eight
+// tools as drawn objects, the student's subjects, and what the promo says.
 
 import { useEffect, useRef, useState } from 'react';
 import Link from '@/components/Link';
@@ -18,14 +15,14 @@ import Icon from '@/components/Icon';
 import Post from '@/components/Post';
 import PickPromo from './PickPromo';
 import { imageThumb, pdfThumb } from '@/lib/thumb';
-import { dueCount, trackedCount } from '@/lib/review';
-import { lastOpened } from '@/lib/resume';
+import { dueCount } from '@/lib/review';
 import { daysKnown } from '@/lib/streak';
 import Flame from '@/components/Flame';
 import { streakOf, dayOf } from '@/lib/habit';
-import Welcome from '@/components/Welcome';
+import Today from './Today';
 import PushAsk from './PushAsk';
 import SubjectBanner from '@/components/SubjectBanner';
+import ProArt from '@/components/ProArt';
 import ThemeToggle from '@/components/ThemeToggle';
 import { useT } from '@/components/Lang';
 import { daysWord } from '@/lib/i18n';
@@ -43,18 +40,38 @@ const initials = (name = '') => name.trim().slice(0, 2);
 
 const mb = (b) => (b ? `${(b / 1048576).toFixed(1)} Mo` : '');
 
+// How long is left, blurred until the student asks: many would rather not know.
+// Blurred again every time the screen opens.
+function DaysLeft({ left }) {
+  const t = useT();
+  const [on, setOn] = useState(false);
+  // One sentence, cut where its number goes: French puts it first too, or not.
+  const [before, after] = t('{left} على الامتحانات', { left: '|' }).split('|');
+  return (
+    <>
+      {before}
+      <button className="hh-days" data-on={on} onClick={() => setOn(!on)}
+              aria-label={on ? `${daysWord(t, left)} — ${t('أخفِ الأيام الباقية')}` : t('أظهر الأيام الباقية')}>
+        <span aria-hidden="true">{daysWord(t, left)}</span>
+        {!on && <Icon name="eye" size={24} />}
+      </button>
+      {after}
+    </>
+  );
+}
+
 export default function Home({ me, posts, subjects, mySubjects = [],
                                promos = [], unseen = 0, every = false,
                                studying = [], rooms = [], duels = [], rivals = [],
                                readError = null, refused = 0,
-                               next = null, term = null, now = 0, habitDays = null }) {
+                               next = null, term = null, now = 0, habitDays = null,
+                               features = null, examIn = 0 }) {
   const t = useT();
   const router = useRouter();
-  // These three live in this browser, so they can only be read once we are in
+  // These two live in this browser, so they can only be read once we are in
   // one. Until then each draws its own resting state rather than a number that
   // changes a tick later.
-  const [review, setReview] = useState(null);
-  const [resume, setResume] = useState(null);
+  const [due, setDue] = useState(0);
   const [streak, setStreak] = useState(0);
   const [writing, setWriting] = useState(false);
   const [body, setBody] = useState('');
@@ -70,8 +87,7 @@ export default function Home({ me, posts, subjects, mySubjects = [],
   const field = useRef(null);
 
   useEffect(() => {
-    setReview({ due: dueCount(), tracked: trackedCount() });
-    setResume(lastOpened());
+    setDue(dueCount());
     // This phone's days and the server's (habits.sql), counted with the
     // freezes the server counts, so the number here and on أنا agree.
     setStreak(streakOf(Object.keys(daysKnown(habitDays)), dayOf()).current);
@@ -96,7 +112,7 @@ export default function Home({ me, posts, subjects, mySubjects = [],
     for (const file of Array.from(list).slice(0, 6 - files.length)) {
       const kind = file.type.startsWith('image/') ? 'image' : 'file';
       const holding = { name: file.name, kind, bytes: file.size,
-                        pending: true, id: crypto.randomUUID(),
+                        pending: true, id: `${Date.now()}-${Math.random()}`,
                         thumb: kind === 'image' ? imageThumb(file) : null };
       setFiles((f) => [...f, holding]);
 
@@ -146,33 +162,25 @@ export default function Home({ me, posts, subjects, mySubjects = [],
 
   const ready = !busy && (body.trim() || files.some((f) => !f.pending))
     && !files.some((f) => f.pending);
-  const first = me.name.split(' ')[0];
-  // Morning or evening is the phone's, so it is worked out once we are on it.
-  const [hello, setHello] = useState(t('أهلًا {first}', { first }));
-  useEffect(() => {
-    setHello(new Date().getHours() < 12
-      ? t('صباح الخير، {first}', { first })
-      : t('مساء الخير، {first}', { first }));
-  }, [first, t]);
-
-  // The one thing to do now, until the planner says better: what came back
-  // for review, else the lecture left open, else a first test. Never a
-  // button that leads nowhere.
-  const due = review?.due ?? 0;
-  const act = due > 0 ? { href: '/review', label: t('راجع الآن') }
-    : resume ? { href: `/file/${resume.fid}`, label: t('تابع القراءة') }
-    : { href: '/quiz', label: t('ابدأ اختبارًا') };
   const yourTurn = duels.filter((d) => d.at === 'invited' || d.at === 'play').length;
   const year = me.promo && (promos.find((p) => p.id === me.promo)?.name || me.promo.toUpperCase());
 
+  const tools = [
+    ['/quiz', 'qcm', 'QCM'],
+    features && ['/cards', 'cartes', 'Flashcards', 0, 'new'],
+    features && ['/examen', 'examen', t('امتحان تجريبي'), 0, 'pro'],
+    ['/review', 'cours', t('المراجعة'), due],
+    ['/duel', 'duel', t('التحدّي'), yourTurn],
+    ['/notes', 'notes', t('الملخصات')],
+    ['/rooms', 'salle', t('الغرف'), studying.length],
+    ['/qa', 'qa', t('الأسئلة')],
+  ].filter(Boolean);
+
   return (
     <>
-      <Welcome name={me.name} ready={me.approved && !!me.promo} />
-
       <div className="scroll flow h-flow">
-        {/* ================= the green head: who you are, and what now ================= */}
+        {/* ================= the green head: how long is left, and today ================= */}
         <header className="hh r1">
-          <img className="hh-ghost" src="/art/crane.webp" alt="" />
           <div className="hh-bar">
             <Link href="/profile" className="hh-me" style={{ background: faceOf(me.id) }} aria-label={t('أنا')}>
               {initials(me.name)}
@@ -190,44 +198,58 @@ export default function Home({ me, posts, subjects, mySubjects = [],
             </Link>
           </div>
           <div className="hh-now">
+            <h1>{examIn > 0 ? <DaysLeft left={examIn} /> : t('ماذا تراجع اليوم؟')}</h1>
             {streak > 0 && (
-              <span className="hh-streak"><Flame streak={streak} size={14} />{daysWord(t, streak)}</span>
+              <span className="hh-streak"><Flame streak={streak} size={16} />{daysWord(t, streak)}</span>
             )}
-            <b>{hello}</b>
-            {due > 0 && (
-              <span className="hh-due">
-                {t('{due} {v1} المراجعة', { due, v1: due === 1 ? t('سؤال يستحقّ') : t('أسئلة تستحقّ') })}
-              </span>
-            )}
-            <Link href={act.href} className="hh-go">{act.label}</Link>
           </div>
-          <nav className="hh-quick" aria-label={t('أدوات')}>
-            <Link href="/quiz"><span><Icon name="quiz" size={22} /></span>{t('اختبر')}</Link>
-            <Link href="/duel">
-              <span><Icon name="swords" size={22} />{yourTurn > 0 && <i>{yourTurn}</i>}</span>{t('تحدَّ')}
-            </Link>
-            <Link href="/notes"><span><Icon name="book2" size={22} /></span>{t('ملخصات')}</Link>
-            <Link href="/rooms">
-              <span><Icon name="video" size={22} />{studying.length > 0 && <i className="live" />}</span>{t('غرف')}
-            </Link>
-          </nav>
+          <Today next={next} now={now} />
         </header>
 
-        {/* ================= موادك — a banner each, one at a time ================= */}
-        {subjects.length > 0 && (
-          <section className="hh-sheet r2">
-            <div className="h-sec">
-              <b>{t('موادك')}</b>
-              <Link href="/study" className="h-sec-all">{t('الكل')}</Link>
+        {/* ===== the lab and Anatomie 3D (PCEM1, PCEM2), the tools, then موادك ===== */}
+        <section className="hh-sheet r2">
+          {features && (
+            <div className="hh-two">
+              {features.lab && (
+                <Link href={features.lab.href} className="hh-big hh-lab">
+                  <u className="hh-tag pro">Pro</u>
+                  {/* Each year its own: the tissues in first year, the organs in second. */}
+                  <img src={`/histo/thumbs/${features.lab.img}.webp`} alt="" />
+                  <b dir="ltr">Laboratoire d’histologie</b>
+                </Link>
+              )}
+              {/* …and the part of the body it is being taught. */}
+              <Link href={features.ana.href} className="hh-big hh-ana">
+                <img src={`/home/ana-${features.ana.img}.webp`} alt="" />
+                <b dir="ltr">{features.ana.name}</b>
+              </Link>
             </div>
-            <div className="hh-strip">
-              {subjects.map((m, i) => (
-                <SubjectBanner key={m.id} subject={m} href={`/archive/${m.id}`} index={i}
-                               tag={[year, m.semester].filter(Boolean).join(' · ')} />
-              ))}
-            </div>
-          </section>
-        )}
+          )}
+          <nav className="hh-tools" aria-label={t('أدوات')}>
+            {tools.map(([href, art, label, n, tag]) => (
+              <Link key={href} href={href}>
+                {tag && <u className={`hh-tag ${tag}`}>{tag === 'pro' ? 'Pro' : t('جديد')}</u>}
+                <ProArt name={art} size={40} />
+                <span>{label}</span>
+                {n > 0 && <i>{n}</i>}
+              </Link>
+            ))}
+          </nav>
+          {subjects.length > 0 && (
+            <>
+              <div className="h-sec">
+                <b>{t('موادك')}</b>
+                <Link href="/study" className="h-sec-all">{t('الكل')}</Link>
+              </div>
+              <div className="hh-strip">
+                {subjects.map((m, i) => (
+                  <SubjectBanner key={m.id} subject={m} href={`/archive/${m.id}`} index={i}
+                                 tag={[year, m.semester].filter(Boolean).join(' · ')} />
+                ))}
+              </div>
+            </>
+          )}
+        </section>
 
         <PushAsk />
 
@@ -238,8 +260,6 @@ export default function Home({ me, posts, subjects, mySubjects = [],
             <Link href="/feed" scroll={false} replace role="tab" aria-selected={!every} data-on={!every}>{t('دفعتي')}</Link>
             <Link href="/feed?all=1" scroll={false} replace role="tab" aria-selected={every} data-on={every}>{t('كل الدفعات')}</Link>
           </span>
-          {/* الأسئلة has no other door. */}
-          <Link href="/qa" className="h-sec-all">{t('الأسئلة')}</Link>
         </div>
 
         {!me.promo ? <PickPromo /> : !writing ? (
@@ -249,8 +269,8 @@ export default function Home({ me, posts, subjects, mySubjects = [],
           }}>
             <span className="face" style={{ background: faceOf(me.id) }}>{initials(me.name)}</span>
             <span className="grow">{t('شارك ملخّصًا أو اسأل دفعتك…')}</span>
-            <span className="h-say-pdf"><Icon name="image" size={18} /></span>
-            <span className="h-say-pdf"><Icon name="file" size={18} /></span>
+            <ProArt name="notes" size={32} />
+            <ProArt name="qa" size={32} />
           </button>
         ) : (
         <div className="composer">
@@ -352,7 +372,7 @@ export default function Home({ me, posts, subjects, mySubjects = [],
           ? posts.map((p) => <Post key={p.id} post={p} me={me} />)
           : (
             <div className="empty">
-              <div className="tile tint-olive"><Icon name="msg" size={24} /></div>
+              <ProArt name="promo" size={84} />
               <div className="empty-t">{t('لا منشورات بعد')}</div>
             </div>
           )}

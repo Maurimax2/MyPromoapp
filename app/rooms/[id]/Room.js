@@ -18,6 +18,7 @@
 // minutes of work and five of rest, counted from the moment the room opened,
 // so every phone works out the same minute and the room breaks together.
 
+import BackButton from '@/components/BackButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from '@/components/Link';
@@ -379,7 +380,7 @@ export default function Room({ room, subject, people, here, first, regions, subj
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(close ? { id: room.id, close: true } : { id: room.id }),
     });
-    router.push('/rooms');
+    router.replace('/rooms');
   };
 
   // A room is readable by anyone in the promo — you can look before you
@@ -467,7 +468,7 @@ export default function Room({ room, subject, people, here, first, regions, subj
   const body = (
     <div className="rm">
       <div className="rm-top r1">
-        <Link href="/rooms" className="rm-back" aria-label={t('رجوع')}><Icon name="chevR" size={17} /></Link>
+        <BackButton fallback="/rooms" className="rm-back" size={17} />
         <span className="grow">
           <b>{room.title}</b>
           <s dir="auto">{room.topic || t('مراجعة')}</s>

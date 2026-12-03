@@ -1,13 +1,9 @@
-// A subject's banner: its two shades, its drawing, its name, and — when we
-// know it — how far this student is through it.
-//
-// The drawing (components/SubjectGlyph.js) hangs off the far edge (inline
-// end) and the name sits at the start, so French mirrors it without a second
-// layout. It was a 3D render until 2026-10-29; those exist only for parts of
-// the body, and half the subjects had none that fitted.
+// A subject's card (owner, 2026-12-03: the Pro page's style, and no 3D renders):
+// a pale wash of the subject's colour, its name, its drawn object
+// (public/subjects, made by scripts/subject-art.mjs), and — when we know it —
+// how far this student is through it.
 
 import Link from '@/components/Link';
-import SubjectGlyph from './SubjectGlyph';
 import { glyphOf } from '@/lib/subjectArt';
 
 /**
@@ -18,43 +14,37 @@ import { glyphOf } from '@/lib/subjectArt';
  * @param {number} [p.done]     chapters covered, when the planner knows
  * @param {number} [p.of]
  * @param {'wide'} [p.size]
- * @param {number} [p.index]    its place in a row, for the arrival stagger
  */
-export default function SubjectBanner({ subject, href, tag, done = 0, of = 0, size, index = 0 }) {
+export default function SubjectBanner({ subject, href, tag, done = 0, of = 0, size }) {
   const g = glyphOf(subject.name);
+  // A long name, or one long word, shrinks rather than being cut.
+  const name = String(subject.name || '');
+  const long = name.length > 26 || name.split(/[\s-]+/).some((w) => w.length > 11);
   return (
-    <Link
-      href={href}
-      className={`sban${size ? ` sban-${size}` : ''}`}
-      style={{ '--a': g.a, '--b': g.b, animationDelay: `${0.2 + index * 0.07}s` }}
-    >
-      <span className="sban-pat" aria-hidden="true" />
-      {/* The drawing twice: large and faint behind, crisp on a frosted tile. */}
-      <SubjectGlyph glyph={g.glyph} size={190} weight="thin" className="sban-mark" />
-      <span className="sban-icon"><SubjectGlyph glyph={g.glyph} size={44} /></span>
+    <Link href={href} className={`sban${size ? ` sban-${size}` : ''}`} style={{ '--a': g.a, '--b': g.b }}>
       <span className="sban-txt">
         {tag && <span className="sban-tag" dir="ltr">{tag}</span>}
-        {/* A certificate's name runs to six words; it shrinks rather than being cut. */}
-        <b dir="ltr" data-long={String(subject.name || '').length > 28 || undefined}>{subject.name}</b>
+        <b dir="ltr" data-long={long || undefined}>{name}</b>
+        {of > 0 && (
+          <span className="sban-foot">
+            <span className="sban-n" dir="ltr">{done}<em>/{of}</em></span>
+            <span className="sban-track"><i style={{ width: `${Math.round((done / of) * 100)}%` }} /></span>
+          </span>
+        )}
       </span>
-      {of > 0 && (
-        <span className="sban-foot">
-          <span className="sban-n" dir="ltr">{done}<em>/{of}</em></span>
-          <span className="sban-track"><i style={{ width: `${Math.round((done / of) * 100)}%` }} /></span>
-        </span>
-      )}
+      <img src={`/subjects/${g.glyph}.svg`} alt="" loading="lazy" />
     </Link>
   );
 }
 
-/** A subject's drawing on its two shades, as a square tile. */
+/** A subject's object on its colour, as a square tile. */
 export function SubjectTile({ name, size = 46, radius, className = '' }) {
   const g = glyphOf(name);
   return (
     <span className={`stile ${className}`}
           style={{ '--a': g.a, '--b': g.b, width: size, height: size, borderRadius: radius }}
           aria-hidden="true">
-      <SubjectGlyph glyph={g.glyph} size={Math.round(size * 0.56)} />
+      <img src={`/subjects/${g.glyph}.svg`} alt="" loading="lazy" />
     </span>
   );
 }

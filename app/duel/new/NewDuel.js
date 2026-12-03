@@ -79,7 +79,7 @@ export default function NewDuel({ subjects, to, subject }) {
       const d = await res.json().catch(() => ({}));
       setBusy(false);
       if (!res.ok) { setError(d.error || t('تعذّر الإرسال')); return; }
-      router.push(`/duel/${d.id}`);
+      router.replace(`/duel/${d.id}`);
     } catch {
       setBusy(false); setError(t('لا اتصال'));
     }

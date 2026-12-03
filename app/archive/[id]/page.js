@@ -1,30 +1,22 @@
 import { notFound } from 'next/navigation';
 import { sectionsFor, subjectName } from '@/lib/data-core';
 import { moduleOf, semestersOf } from '@/lib/catalogue';
-import { readdirSync } from 'node:fs';
-import { join } from 'node:path';
-import { atlasOf } from '@/lib/anatomy/lessons';
+import { atlasOf, isAnatomySubject, DENTAL_LESSON } from '@/lib/anatomy/lessons';
+import DECKS from '@/lib/deck-names.json';
+import { isPro } from '@/lib/pro';
+import { thumbOf } from '@/lib/anatomy/thumbs';
+import { labOf, isHistologySubject } from '@/lib/histo/lab';
 import { banksOf } from '@/lib/quiz-bank';
+import { deckIds } from '@/lib/cards';
 import { supabaseServer, currentProfile } from '@/lib/supabase/server';
 import { urlFor } from '@/lib/storage';
-import { glyphOf, regionArt, chapterArt } from '@/lib/subjectArt';
+import { glyphOf, chapterArt } from '@/lib/subjectArt';
 import Subject from './Subject';
 import { getT } from '@/lib/lang';
 
 // Not prerendered any more: what a subject holds is a question for the
 // database, and the answer depends on who is asking.
 export const dynamic = 'force-dynamic';
-
-// The pictures of the lessons, rendered from the lessons themselves
-// (scripts/lesson-thumbs.mjs). A lesson without one wears its region's art.
-let thumbs = null;
-const thumbOf = (l) => {
-  if (!thumbs) {
-    try { thumbs = new Set(readdirSync(join(process.cwd(), 'public/anatomy/thumbs'))); } catch { thumbs = new Set(); }
-  }
-  return thumbs.has(`${l.id}.webp`) ? `/anatomy/thumbs/${l.id}.webp` : regionArt({ id: l.region || l.id, title: l.title });
-};
-
 
 const doc = (d) => ({
   n: d.n ?? null, title: d.title, fid: d.fid, ext: d.ext || 'PDF', mb: d.mb,
@@ -63,14 +55,33 @@ export default async function Module({ params, searchParams }) {
   // lecture that has one carries a «3D» chip to it. Only ANATOMIE: ANATOMIE
   // PATHOLOGIQUE is a different subject and does not match, and Biochimie
   // once listed the skull.
-  const isAnatomy = /(^|-)anatomie(-s\d)?$/i.test(id);
+  //
+  // The dental years' anatomy of the teeth has an Atlas tab too, recognised by
+  // its name (lib/anatomy/lessons.js). And PCED1, which studies medicine's
+  // first year, reads PCEM1's ANATOMIE: its dental students find «Les dents»
+  // added at the end of that subject's Atlas, and nobody else does.
+  const isAnatomy = isAnatomySubject(id, m.name);
+  const me = await currentProfile();
+  const lectures = m.chapters.flatMap((ch) => ch.lectures.map((l) => ({ n: l.n, fid: l.fid, title: l.title })));
+  const dentalReader = /^pced/i.test(me?.promo || '') && String(m.promo).toLowerCase() === 'pcem1';
   const atlas = isAnatomy
-    ? atlasOf(m.promo, m.semester, m.chapters.flatMap((ch) => ch.lectures.map((l) => ({ n: l.n, fid: l.fid, title: l.title }))))
-      .map((c) => ({ title: c.title, lessons: c.lessons.map((l) => ({ ...l, img: thumbOf(l) })) }))
+    ? [
+      ...atlasOf(m.promo, m.semester, lectures),
+      ...(dentalReader ? atlasOf(DENTAL_LESSON.promo, DENTAL_LESSON.semester, []) : []),
+    ].map((c) => ({ title: c.title, lessons: c.lessons.map((l) => ({ ...l, img: thumbOf(l) })) }))
     : [];
   const lessonsOf = new Map();
   for (const l of atlas.flatMap((c) => c.lessons)) {
     for (const fid of l.fids) lessonsOf.set(fid, [...(lessonsOf.get(fid) || []), { href: l.href, title: l.title }]);
+  }
+
+  // Histology has a lab: each lecture of histologie générale its slides under
+  // the microscope (lib/histo/lab.js), and a «مجهر» chip to them.
+  const lab = isHistologySubject(m.name, m.promo, m.semester) ? labOf(m.promo, m.semester, lectures) : null;
+  // Without Pro, each system says so above its card (owner, 2026-12-03).
+  const labPro = !!lab && !['owner', 'admin', 'editor'].includes(me?.role) && !(await isPro(me?.id));
+  for (const e of (lab || []).flatMap((c) => c.entries)) {
+    for (const fid of e.fids) lessonsOf.set(fid, [...(lessonsOf.get(fid) || []), { href: e.href, title: e.title, kind: 'lab' }]);
   }
 
   const chapters = m.chapters.map((ch) => ({
@@ -114,6 +125,20 @@ export default async function Module({ params, searchParams }) {
   }));
 
 
+  // البطاقات: the lectures that have flashcards, chapter by chapter. Asked
+  // as one narrow read — the ids only — whatever the subject holds.
+  const deckOf = await deckIds(lectures.map((l) => l.fid).filter(Boolean));
+  const decks = m.chapters.map((ch) => ({
+    title: ch.title,
+    lectures: ch.lectures.filter((l) => deckOf[l.fid]?.length)
+      .map((l) => ({ fid: l.fid, title: DECKS[l.fid] || l.title, ids: deckOf[l.fid] })),
+  })).filter((c) => c.lectures.length);
+  // The same deck under two copies of a lecture is one deck: the longest.
+  const best = {};
+  for (const l of decks.flatMap((c) => c.lectures)) if (!best[l.title] || l.ids.length > best[l.title].ids.length) best[l.title] = l;
+  let count = 0;
+  for (const c of decks) c.lectures = c.lectures.filter((l) => best[l.title] === l).map((l) => ({ ...l, n: ++count }));
+
   return (
     <Subject
       id={id}
@@ -129,7 +154,9 @@ export default async function Module({ params, searchParams }) {
       banks={banks.map((b) => ({ fid: b.fid, title: b.title, section: b.section || null, count: b.questions.length }))}
       notes={[...uploaded, ...fromDrive]}
       atlas={isAnatomy ? atlas : null}
-      tab={typeof q.tab === 'string' ? q.tab : null}
+      labPro={labPro}
+      lab={lab && lab.some((c) => c.entries.length) ? lab : null}
+      decks={count ? decks.filter((c) => c.lectures.length) : null}
       empty={!!m.empty}
     />
   );

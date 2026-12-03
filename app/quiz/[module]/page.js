@@ -11,6 +11,7 @@ import QuizPicker from '@/components/QuizPicker';
 // written into lib/questions/*.json months ago.
 import { unansweredCount } from '@/lib/questions';
 import { banksOf } from '@/lib/quiz-bank';
+import { looksLikeExam } from '@/lib/exam';
 import { groupByLecture } from '@/lib/quiz-lectures';
 import { getT } from '@/lib/lang';
 
@@ -43,7 +44,7 @@ export default async function QuizModule({ params }) {
         <div className="head-row">
           <BackButton fallback="/quiz" />
           <div className="grow">
-            <div className="head-t" style={{ fontSize: 17 }}>{t('اختبر نفسك')}</div>
+            <div className="head-t" style={{ fontSize: 17 }}>QCM</div>
             <div className="head-s">{t('{name} · {total} سؤال · {sourceCount} ملف', { name: m.name, total, sourceCount })}</div>
           </div>
           <SubjectTile name={m.name} size={38} radius={11} />
@@ -51,6 +52,17 @@ export default async function QuizModule({ params }) {
       </header>
 
       <div className="scroll">
+        {/* امتحان تجريبي: past exam papers put together as one (lib/exam.js). */}
+        {banks.some((b) => looksLikeExam(b.title)) && (
+          <Link href={`/examen/${id}`} className="card quizcard ex-entry">
+            <div className="quizcard-ic"><Icon name="clock" size={19} /></div>
+            <div className="grow">
+              <div className="nm" style={{ fontSize: 14 }}>{t('امتحان تجريبي')}</div>
+              <div className="mt">{t('45 أو 60 أو 75 سؤالًا من امتحانات سابقة · ساعة ونصف')}</div>
+            </div>
+            <span className="ex-pro">PRO</span>
+          </Link>
+        )}
         {total > 0 && (
           <QuizPicker
             banks={banks} lectures={lectures} moduleId={id} moduleName={m.name} />

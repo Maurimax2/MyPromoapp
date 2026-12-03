@@ -3,6 +3,7 @@ import Icon from '@/components/Icon';
 import Filling from './Filling';
 import Settings from './Settings';
 import { supabaseServer } from '@/lib/supabase/server';
+import { supabaseAdmin } from '@/lib/supabase/admin';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,6 +28,12 @@ export default async function AdminHome() {
     count(sb, 'documents'),
     count(sb, 'reports', (q) => q.eq('state', 'open')),
   ]);
+
+  // Receipts for Pro: no policy on the table, so the server's key counts them.
+  // A database without pro.sql says nothing rather than an error.
+  const { count: receipts } = await supabaseAdmin().from('pro_requests')
+    .select('*', { count: 'exact', head: true }).eq('status', 'pending')
+    .then((r) => r, () => ({ count: 0 }));
 
   const failed = [pending, needAnswer, drafts, published, documents, reports]
     .map((c) => c.error).filter(Boolean);
@@ -83,6 +90,15 @@ export default async function AdminHome() {
           <Icon name="chev" size={18} />
         </Link>
       )}
+
+      <Link href="/admin/pro" className="admin-card admin-import">
+        <div className="admin-import-ic" style={{ background: 'var(--clay)' }}><Icon name="sparkle" size={22} /></div>
+        <div className="grow">
+          <div className="admin-card-t">{receipts ? `الاشتراكات · ${receipts} إيصال بانتظار التحقّق` : 'الاشتراكات'}</div>
+          <div className="admin-card-b">إيصالات MyPromo Pro، ومن هو مشترك الآن</div>
+        </div>
+        <Icon name="chev" size={18} />
+      </Link>
 
       <Link href="/admin/activity" className="admin-card admin-import">
         <div className="admin-import-ic" style={{ background: 'var(--olive)' }}><Icon name="friends" size={22} /></div>

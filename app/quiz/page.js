@@ -48,7 +48,7 @@ export default async function QuizIndex() {
       <header className="head">
         <div className="head-row">
           <div className="grow">
-            <div className="head-t">{t('الاختبارات')}</div>
+            <div className="head-t">QCM</div>
           </div>
           <div className="tile sm tint-olive"><Icon name="quiz" size={18} /></div>
         </div>

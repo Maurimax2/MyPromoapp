@@ -1,7 +1,7 @@
 'use client';
 
+import BackButton from '@/components/BackButton';
 import { useEffect, useState } from 'react';
-import Link from '@/components/Link';
 import { useRouter } from 'next/navigation';
 import Icon from '@/components/Icon';
 import { pushStatus, enablePush, disablePush, isNative } from '@/lib/pushClient';
@@ -66,7 +66,7 @@ export default function PushSettings({ off: initial, ready }) {
     <>
       <header className="head">
         <div className="head-row">
-          <Link href="/notifications" className="icobtn" aria-label={t('رجوع')}><Icon name="chevR" size={19} /></Link>
+          <BackButton fallback="/notifications" size={19} />
           <div className="grow"><div className="head-t">{t('إعدادات الإشعارات')}</div></div>
         </div>
       </header>

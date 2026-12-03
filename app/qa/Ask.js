@@ -2,6 +2,7 @@
 
 // سؤال وجواب.
 
+import BackButton from '@/components/BackButton';
 import { useState } from 'react';
 import Link from '@/components/Link';
 import { useRouter } from 'next/navigation';
@@ -41,7 +42,7 @@ export default function Ask({ questions, subjects, open, only, mine = false, me 
     <>
       <header className="head">
         <div className="head-row">
-          <Link href="/feed" className="icobtn" aria-label={t('رجوع')}><Icon name="chevR" size={19} /></Link>
+          <BackButton fallback="/feed" size={19} />
           <div className="grow">
             <div className="head-t">{t('سؤال وجواب')}</div>
             <div className="head-s">{open ? t('{open} بلا جواب', { open }) : t('كل الأسئلة مُجابة')}</div>

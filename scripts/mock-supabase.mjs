@@ -9,8 +9,9 @@
 //   NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 ... npx next dev
 
 import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
 
-const PORT = 54321;
+const PORT = Number(process.env.MOCK_PORT || 54321);
 
 // Every read made slow, on purpose. A loading screen cannot be looked at on a
 // database that answers in a millisecond, so there was no way to tell a
@@ -277,6 +278,20 @@ const db = {
       answer: [0, 1, 2], why: null, source: 'paper', status: 'published' },
   ],
   audit_log: [],
+  // MyPromo Pro (supabase/pro.sql). The owner is Pro so the explanation can
+  // be looked at; delete the row to see the lock a free student gets.
+  exam_attempts: [],
+  pro_requests: [],
+  plans: [],
+  pro: [{ user_id: 'u-owner', until: '2099-01-01T00:00:00Z', note: 'mock', granted_by: null }],
+  explanations: [
+    { question: 2, idea: "Le VII émerge du sillon bulbo-pontique, entre dans le méat acoustique interne, parcourt le canal facial et sort par le foramen stylo-mastoïdien ; il est le nerf de la mimique, pas de la mastication.",
+      lines: ['Exact : il émerge du sillon bulbo-pontique, latéralement au VI.', 'Exact : avec le VIII, dans le méat acoustique interne.', 'Exact : c’est sa sortie du crâne, au contact de la mastoïde.', 'Faux : les masticateurs sont innervés par le V3 (nerf mandibulaire).', 'Faux : le foramen ovale laisse passer le V3.'],
+      keep: 'VII = mimique ; V3 = mastication. Sortie du VII : foramen stylo-mastoïdien.', held: null },
+    { question: 10, idea: "La carotide interne naît de la bifurcation carotidienne, ne donne aucune collatérale au cou, monte par le canal carotidien et traverse le sinus caverneux avant de se diviser.",
+      lines: ['Exact : bifurcation de la carotide commune, vers C4.', 'Exact : canal carotidien du rocher.', 'Faux : aucune collatérale cervicale — c’est ce qui la distingue de l’externe.', 'Exact : segment caverneux, avec le VI.', 'Faux : la basilaire naît de l’union des deux vertébrales.'],
+      keep: null, held: null },
+  ],
   import_jobs: [],
   // What students said on شاركنا رأيك, before there was an app to say it in.
   feedback: [],
@@ -364,6 +379,7 @@ const db = {
       created_at: '2026-09-15T18:32:00Z' },
   ],
   reviews: [],
+  cards: [],
   reports: [],
   notifications: [
     { id: 901, person: 'u-owner', kind: 'like', seen: false, created_at: '2026-09-08T09:00:00Z' },
@@ -374,6 +390,10 @@ const db = {
   buckets: [],
   objects: new Map(),
 };
+
+// Whole tables from a file instead of the handful above (a phone test with the
+// real course): MOCK_SEED=seed.json, { table: rows }.
+if (process.env.MOCK_SEED) Object.assign(db, JSON.parse(readFileSync(process.env.MOCK_SEED, 'utf8')));
 
 const send = (res, code, body, headers = {}) => {
   const text = body === undefined ? '' : JSON.stringify(body);
@@ -564,6 +584,19 @@ createServer(async (req, res) => {
     // Keep the bytes, so an <img> pointing at a stored object actually paints.
     // Without this the element exists with no height, which is invisible to a
     // browser and to anything checking the page.
+    // A private bucket's object, handed out for a while (receipts: lib/pro.js).
+    if (path.startsWith('/storage/v1/object/sign/') && req.method === 'POST') {
+      const key = decodeURIComponent(path.slice('/storage/v1/object/sign/'.length));
+      return send(res, 200, { signedURL: `/object/sign/${encodeURI(key)}?token=mock` });
+    }
+    if (path.startsWith('/storage/v1/object/sign/') && req.method === 'GET') {
+      const key = decodeURIComponent(path.slice('/storage/v1/object/sign/'.length));
+      const obj = db.objects.get(key);
+      if (!obj) return send(res, 404, { message: 'Object not found' });
+      res.writeHead(200, { 'content-type': obj.type, 'content-length': obj.bytes.length });
+      return res.end(obj.bytes);
+    }
+
     if (path.startsWith('/storage/v1/object/') && req.method === 'POST') {
       const key = decodeURIComponent(path.slice('/storage/v1/object/'.length));
       const chunks = [];

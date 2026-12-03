@@ -27,6 +27,15 @@ import { useT } from '@/components/Lang';
 
 const LETTER = (n) => String.fromCharCode(65 + n);
 
+// What sits under the blur of a locked explanation. Not the explanation: a
+// phone without Pro is never sent it, so this only has its shape.
+const FILLER = [
+  'Faux : la proposition décrit un autre mécanisme que celui de la question.',
+  'Exact : c’est la conséquence directe du mécanisme décrit plus haut.',
+  'Faux : la confusion classique porte sur le sens de la variation.',
+  'le point à garder pour l’examen, en une phrase.',
+];
+
 const sameSet = (a, b) =>
   a.length === b.length && [...a].sort().every((v, i) => v === [...b].sort()[i]);
 
@@ -312,8 +321,12 @@ export default function Quiz({
                   aria-pressed={isTicked}>
                   <span className="qz-l">{LETTER(n)}</span>
                   <span className="grow" dir="auto">{opt}</span>
-                  {shown && isRight && <span className="qz-mk ok"><Icon name="right" size={22} /></span>}
-                  {shown && isTicked && !isRight && <span className="qz-mk no"><Icon name="wrong" size={22} /></span>}
+                  {/* What you got wrong is named on the option itself: the
+                      right one you left («فاتك») and the wrong one you took. */}
+                  {shown && !right && isRight && !isTicked && <span className="qz-tag miss">{t('فاتك')}</span>}
+                  {shown && !right && isTicked && !isRight && <span className="qz-tag no">{t('اخترته')}</span>}
+                  {shown && isRight && isTicked && <span className="qz-mk ok"><Icon name="right" size={22} /></span>}
+                  {shown && right && isRight && !isTicked && <span className="qz-mk ok"><Icon name="right" size={22} /></span>}
                 </button>
               );
             })}
@@ -321,15 +334,75 @@ export default function Quiz({
 
           {shown && (
             <div className="qz-after">
-              <div className={`qz-verdict ${right ? 'ok' : 'no'}`}>
-                <Icon name={right ? 'sparkle' : 'wrong'} size={20} weight="fill" />
-                <b>
-                  {right
-                    ? (run >= 3 ? t('صحيح — {run} على التوالي', { run }) : t('صحيح'))
-                    : t('الجواب: {v0}', { v0: answer.map(LETTER).join(' · ') || '—' })}
-                </b>
-              </div>
-              {q.why && (
+              {/* A wrong answer gets no red bar: the options already show
+                  what was right and what you took (owner, 2026-12-02), and
+                  the Justification sits right under them. */}
+              {right && (
+                <div className="qz-verdict ok">
+                  <Icon name="sparkle" size={20} weight="fill" />
+                  <b>{run >= 3 ? t('صحيح — {run} على التوالي', { run }) : t('صحيح')}</b>
+                </div>
+              )}
+              {q.explain ? (
+                // MyPromo Pro: the idea, a line per proposition, what to keep.
+                // The lines are the explanation's own (data/why), one per
+                // option in the options' order; the ones you got wrong are
+                // marked, whichever way you got them wrong.
+                <div className="qz-why qz-ex">
+                  <span className="qz-ex-h" dir="ltr"><Icon name="bulb" size={20} />{' '}Justification</span>
+                  <p dir="ltr">{q.explain.idea}</p>
+                  <div className="qz-lines" dir="ltr">
+                    {q.options.map((_, n) => {
+                      const ok = answer.includes(n);
+                      const mine = ticked.includes(n) !== ok;
+                      return (
+                        <div key={n} className={`qz-line ${ok ? 'ok' : 'no'}${mine ? ' you' : ''}`}>
+                          <span className="qz-l">{LETTER(n)}</span>
+                          <span>{q.explain.lines[n]}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {q.explain.keep && <div className="qz-keep" dir="ltr"><b>À retenir : </b>{q.explain.keep}</div>}
+                </div>
+              ) : q.locked && !right ? (
+                // Not Pro: the explanation as it would be, its first two points
+                // readable, the rest blurred under the lock. The blurred part
+                // is placeholder — the phone was never sent those words.
+                <div className="qz-why qz-ex qz-teaser">
+                  <span className="qz-ex-h" dir="ltr"><Icon name="bulb" size={20} />{' '}Justification</span>
+                  <div className="qz-lines" dir="ltr">
+                    {(q.preview || []).map((line, n) => {
+                      const ok = answer.includes(n);
+                      return (
+                        <div key={n} className={`qz-line ${ok ? 'ok' : 'no'}${ticked.includes(n) !== ok ? ' you' : ''}`}>
+                          <span className="qz-l">{LETTER(n)}</span>
+                          <span>{line}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="qz-lock">
+                  <div className="qz-lock-blur qz-lines" dir="ltr" aria-hidden="true">
+                    {q.options.slice(2).map((_, k) => (
+                      <div key={k} className={`qz-line ${answer.includes(k + 2) ? 'ok' : 'no'}`}>
+                        <span className="qz-l">{LETTER(k + 2)}</span>
+                        <span>{FILLER[k % FILLER.length]}</span>
+                      </div>
+                    ))}
+                    <div className="qz-keep"><b>À retenir : </b>{FILLER[3]}</div>
+                  </div>
+                  <div className="qz-lock-card">
+                    <span className="qz-pro">PRO</span>
+                    <b>{t('يتطلّب MyPromo Pro')}</b>
+                    <p>{t('لماذا كل خيار صحيح أو خطأ، في كل سؤال تخطئ فيه.')}</p>
+                    <a className="qz-buy" href="/pro" target="_blank" rel="noopener">
+                      {t('اشترك')}{' '}<Icon name="external" size={15} />
+                    </a>
+                  </div>
+                  </div>
+                </div>
+              ) : q.why && (
                 <div className="qz-why">
                   <span><Icon name="bulb" size={17} />{' '}{t('الشرح')}</span>
                   <p dir="auto">{q.why}</p>

@@ -4,6 +4,8 @@ import Quiz from '@/components/Quiz';
 import { moduleOf } from '@/lib/catalogue';
 import { bankOf, allOf } from '@/lib/quiz-bank';
 import { getT } from '@/lib/lang';
+import { currentProfile } from '@/lib/supabase/server';
+import { isPro, withExplanations } from '@/lib/pro';
 import { questionsWord } from '@/lib/i18n';
 
 // Not prerendered any more: the banks live in the database now, and which
@@ -22,8 +24,13 @@ export default async function BankPage({ params }) {
   const bank = slug === 'tout' ? null : await bankOf(id, slug);
   if (slug !== 'tout' && !bank) notFound();
 
-  const questions = bank ? bank.questions : await allOf(id);
-  if (!questions.length) notFound();
+  const read = bank ? bank.questions : await allOf(id);
+  if (!read.length) notFound();
+
+  // Explanations are Pro: a Pro reader is sent them, anybody else only learns
+  // that one exists (lib/pro.js).
+  const me = await currentProfile();
+  const questions = await withExplanations(read, await isPro(me?.id));
 
   return (
     <>

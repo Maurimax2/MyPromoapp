@@ -7,15 +7,17 @@
 // lib/best.js), so they arrive a moment after the page; everything else is
 // the server's.
 
+import BackButton from '@/components/BackButton';
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from '@/components/Link';
 import Icon from '@/components/Icon';
-import SubjectGlyph from '@/components/SubjectGlyph';
 import { SubjectTile } from '@/components/SubjectBanner';
 import { readsOf, isDone } from '@/lib/resume';
 import { bests } from '@/lib/best';
+import { deckProgress } from '@/lib/cardStore';
 import { useT } from '@/components/Lang';
-import { plural, lecturesWord, questionsWord } from '@/lib/i18n';
+import { plural, lecturesWord, questionsWord, cardsWord } from '@/lib/i18n';
 
 const FACES = ['#2A5B3E', '#A8502A', '#14555F', '#8A6A14', '#4B5B3A', '#6B4A3A'];
 const faceOf = (id = '') => {
@@ -53,11 +55,16 @@ function Lecture({ l, i, r }) {
           from the lecture they explain. */}
       {l.lessons?.length > 0 && (
         <div className="sj-3d">
-          {l.lessons.map((x) => (
+          {l.lessons.map((x) => (x.kind === 'lab' ? (
+            // The lab's entry is named after the lecture: the chip says what it opens.
+            <Link key={x.href} href={x.href} className="sj-3d-chip">
+              <Icon name="micro" size={14} /><b>{t('مجهر')}</b>
+            </Link>
+          ) : (
             <Link key={x.href} href={x.href} className="sj-3d-chip">
               <Icon name="box" size={14} /><b>3D</b><span dir="ltr">{x.title}</span>
             </Link>
-          ))}
+          )))}
         </div>
       )}
       {l.versions?.length > 0 && (
@@ -80,10 +87,20 @@ function Lecture({ l, i, r }) {
 
 export default function Subject({
   id, name, promo, semester, semesters, glyph, shades, professors,
-  chapters, extra, banks, notes, atlas = null, empty, tab: firstTab = null,
+  chapters, extra, banks, notes, atlas = null, lab = null, labPro = false, decks = null, empty,
 }) {
   const t = useT();
-  const [tab, setTab] = useState(firstTab === 'atlas' && atlas ? 'atlas' : 'lectures');
+  // The tab is kept in the address, so coming back from a lecture, a deck or
+  // the lab lands on the tab it was opened from.
+  const asked = useSearchParams().get('tab');
+  const tab = { qcm: true, notes: true, atlas, lab, cards: decks }[asked] ? asked : 'lectures';
+  const setTab = (k) => window.history.replaceState(null, '', `?tab=${k}`);
+  // How much of each lecture's deck this phone knows (lib/cardStore.js).
+  const [known, setKnown] = useState({});
+  useEffect(() => {
+    if (!decks) return;
+    setKnown(deckProgress(Object.fromEntries(decks.flatMap((c) => c.lectures).map((l) => [l.fid, l.ids]))));
+  }, [decks, tab]);
   const [reads, setReads] = useState({});
   const [best, setBest] = useState({});
   const [open, setOpen] = useState(null);
@@ -94,8 +111,15 @@ export default function Subject({
     setBest(bests());
     // Open the chapter you are in the middle of, or else the first.
     const at = chapters.findIndex((c) => c.lectures.some((l) => r[l.fid] && !isDone(r[l.fid])));
-    setOpen(at >= 0 ? at : 0);
-  }, [chapters]);
+    let last = null;
+    try { last = JSON.parse(sessionStorage.getItem(`mp-ch:${id}`)); } catch { /* no storage */ }
+    setOpen(last !== null ? last : at >= 0 ? at : 0);
+  }, [chapters, id]);
+  // …and on the chapter that was open.
+  const openChapter = (k) => {
+    setOpen(k);
+    try { sessionStorage.setItem(`mp-ch:${id}`, JSON.stringify(k ?? -1)); } catch { /* no storage */ }
+  };
 
   const all = useMemo(() => chapters.flatMap((c) => c.lectures), [chapters]);
   const read = all.filter((l) => isDone(reads[l.fid])).length;
@@ -108,10 +132,14 @@ export default function Subject({
   const TABS = [
     ['lectures', t('المحاضرات')],
     ['qcm', 'QCM'],
+    // Flashcards, lecture by lecture: the course's own words on the back.
+    ...(decks ? [['cards', 'Flashcards']] : []),
     ['notes', t('الملخصات')],
     // Every anatomy subject has one: at the least the whole body and the
     // drawings; for a year whose lectures are mapped, each lecture's own.
     ...(atlas ? [['atlas', t('الأطلس')]] : []),
+    // Histology's: real slides under the microscope, lecture by lecture.
+    ...(lab ? [['lab', 'Laboratoire']] : []),
   ];
 
   const topics = chapters.map((c) => c.title).slice(0, 3).join(' · ');
@@ -122,19 +150,18 @@ export default function Subject({
         {/* ================= the banner ================= */}
         <div className="sj-hero r1" style={{ '--sj-bg': shades[0], '--a': shades[0], '--b': shades[1] }}>
           <div className="sj-hero-top">
-            <Link href="/study" className="sj-back" aria-label={t('رجوع')}><Icon name="chevR" size={18} /></Link>
+            <BackButton fallback="/study" className="sj-back" />
             <span className="grow" />
             {semesters.length > 1 && (
               <span className="sj-sem" role="group" aria-label={t('السداسي')}>
                 {semesters.map((s) => (
-                  <Link key={s.id} href={`/archive/${s.id}`} data-on={s.id === id} dir="ltr">{s.semester}</Link>
+                  <Link key={s.id} href={`/archive/${s.id}`} replace data-on={s.id === id} dir="ltr">{s.semester}</Link>
                 ))}
               </span>
             )}
           </div>
 
-          <SubjectGlyph glyph={glyph} size={250} weight="thin" className="sj-mark" />
-          <span className="sj-icon"><SubjectGlyph glyph={glyph} size={60} /></span>
+          <img className="sj-icon" src={`/subjects/${glyph}.svg`} alt="" />
 
           <div className="sj-hero-t">
             <span className="sj-promo" dir="ltr">{promo} · {semester}</span>
@@ -183,7 +210,7 @@ export default function Subject({
                 const on = open === i;
                 return (
                   <div key={`${c.title}-${i}`} className={`sj-ch${on ? ' on' : ''}`}>
-                    <button className="sj-ch-h" onClick={() => setOpen(on ? null : i)} aria-expanded={on}>
+                    <button className="sj-ch-h" onClick={() => openChapter(on ? null : i)} aria-expanded={on}>
                       {c.img ? (
                         <span className="sj-ch-art">
                           <img src={c.img} alt="" style={{ animationDelay: `${-i * 0.7}s` }} />
@@ -210,7 +237,7 @@ export default function Subject({
                 const on = open === key;
                 return (
                   <div key={s.id} className={`sj-ch${on ? ' on' : ''}`}>
-                    <button className="sj-ch-h" onClick={() => setOpen(on ? null : key)} aria-expanded={on}>
+                    <button className="sj-ch-h" onClick={() => openChapter(on ? null : key)} aria-expanded={on}>
                       <span className="sj-ch-ic"><Icon name={s.icon || 'file'} size={22} /></span>
                       <span className="grow">
                         <b>{s.title}</b>
@@ -256,7 +283,7 @@ export default function Subject({
                     <span className="sj-exam-wm"><Icon name="quiz" size={110} /></span>
                     <span className="sj-exam-ic"><Icon name="clock" size={24} weight="fill" /></span>
                     <span className="grow">
-                      <b>{t('اختبر نفسك')}</b>
+                      <b>QCM</b>
                       <s>{questionsWord(t, total)}</s>
                     </span>
                     <span className="sj-exam-go">{t('ابدأ')}</span>
@@ -360,7 +387,7 @@ export default function Subject({
               ))}
 
               {/* For revising across lectures: every system in one body. */}
-              <Link href="/anatomie/corps" className="sj-whole">
+              <Link href="/anatomie/corps?entier=1" className="sj-whole">
                 <img src="/anatomy/thumbs/corps.webp" alt="" />
                 <span className="grow">
                   <b dir="ltr">Le corps entier</b>
@@ -376,13 +403,56 @@ export default function Subject({
               </Link>
             </div>
           )}
+
+          {/* ---------- البطاقات: a deck per lecture ---------- */}
+          {tab === 'cards' && decks && (
+            <div className="sj-pane">
+              {decks.map((c) => (
+                <section key={c.title}>
+                  {decks.length > 1 && <h3 className="cd-h" dir="ltr">{c.title}</h3>}
+                  {c.lectures.map((l) => {
+                    const p = Math.round((known[l.fid] || 0) * 100);
+                    return (
+                      <Link key={l.fid} href={`/cards/${l.fid}${p > 0 && p < 100 ? '?only=rest' : ''}`} className="cd-row">
+                        <span className="cd-n" dir="ltr">{l.n ?? '·'}</span>
+                        <span className="cd-mid"><b dir="ltr">{l.title}</b><s>{cardsWord(t, l.ids.length)}</s></span>
+                        <span className="cd-ring" style={{ '--p': `${p}%` }}><i dir="ltr">{p}%</i></span>
+                      </Link>
+                    );
+                  })}
+                </section>
+              ))}
+            </div>
+          )}
+
+          {/* ---------- المختبر: histology lecture by lecture, on real slides ---------- */}
+          {tab === 'lab' && lab && (
+            <div className="sj-pane">
+              {lab.filter((c) => c.entries.length).map((c) => (
+                <section key={c.title} className="sj-at">
+                  <h3 className="sj-at-h" dir="ltr">{c.title}</h3>
+                  {/* The organ itself, cut out, on its own colour. */}
+                  <div className="lb-grid">
+                    {c.entries.map((e) => (
+                      <Link key={e.id} href={e.href} className={`lb-card lb-${e.id}`}>
+                        {labPro && <u className="hh-tag pro">Pro</u>}
+                        <img src={e.img} alt="" />
+                        <b dir="ltr">{e.title}</b>
+                        {e.lectures.length > 0 && <s>{t('المحاضرة {n}', { n: e.lectures.join(' · ') })}</s>}
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
       {/* The one action this screen is for. */}
-      {total > 0 && tab !== 'qcm' && tab !== 'atlas' && (
+      {total > 0 && tab !== 'qcm' && tab !== 'atlas' && tab !== 'lab' && tab !== 'cards' && (
         <Link href={`/quiz/${id}`} className="sj-cta">
-          <Icon name="quiz" size={19} />{' '}{t('اختبر نفسك في')}{' '}<span dir="ltr">{name}</span>
+          <Icon name="quiz" size={19} />{' '}<span dir="ltr">QCM · {name}</span>
         </Link>
       )}
     </>

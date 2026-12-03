@@ -1,4 +1,4 @@
-import Link from '@/components/Link';
+import BackButton from '@/components/BackButton';
 import { redirect } from 'next/navigation';
 import Icon from '@/components/Icon';
 import Unblock from '@/components/Unblock';
@@ -31,7 +31,7 @@ export default async function Blocked() {
     <>
       <header className="head">
         <div className="head-row">
-          <Link href="/profile" className="icobtn" aria-label={t('رجوع')}><Icon name="chevR" size={19} /></Link>
+          <BackButton fallback="/profile" size={19} />
           <div className="grow">
             <div className="head-t">{t('المحظورون')}</div>
             <div className="head-s">{t('لا يرون ما تنشره، ولا تراهم')}</div>

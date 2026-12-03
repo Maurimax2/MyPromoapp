@@ -11,8 +11,8 @@
 // with the connection gone, going to another address is the one thing that
 // cannot work, and this screen is already here.
 
+import BackButton from '@/components/BackButton';
 import { useEffect, useRef, useState } from 'react';
-import Link from '@/components/Link';
 import Icon from '@/components/Icon';
 import PdfViewer from '@/components/PdfViewer';
 import PdfInk from '@/components/PdfInk';
@@ -79,7 +79,7 @@ export default function Downloads() {
     <>
       <header className="head">
         <div className="head-row">
-          <Link href="/profile" className="icobtn" aria-label={t('رجوع')}><Icon name="chevR" size={19} /></Link>
+          <BackButton fallback="/profile" size={19} />
           <div className="grow">
             <div className="head-t">{t('التنزيلات')}</div>
             {items?.length > 0 && (

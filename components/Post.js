@@ -193,7 +193,7 @@ export default function Post({ post, me }) {
       </header>
 
       {label && <span className={`pv-kind ${kind}`}>{label}</span>}
-      {post.body && <div className="pv-body" dir="auto">{post.body}</div>}
+      {post.body && <div className={`pv-body${kind === 'question' ? ' ask' : ''}`} dir="auto">{post.body}</div>}
 
       {post.media?.length > 0 && (
         <div className="pv-media" onDoubleClick={(e) => { if (!e.target.closest('.pv-photo')) love(); }}>

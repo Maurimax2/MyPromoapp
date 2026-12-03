@@ -6,6 +6,7 @@
 // back to it. Reading the screen is what marks them read — there is no button
 // for that, because nobody has ever wanted one.
 
+import BackButton from '@/components/BackButton';
 import { useEffect } from 'react';
 import Link from '@/components/Link';
 import Icon from '@/components/Icon';
@@ -29,13 +30,15 @@ const SAYS = {
   friend_post: (n, t) => t('{who} نشر', { who: WHO(n.actor, t) }),
   friend_room: (n, t) => t('{who} فتح غرفة دراسة', { who: WHO(n.actor, t) }),
   news:        (n, t) => n.news?.title || n.body || t('إعلان'),
+  pro_on:      (n, t) => t('فُتح لك MyPromo Pro'),
+  pro_refused: (n, t) => t('لم نقبل إيصالك'),
 };
 
 const ICON = {
   like: 'heart', comment: 'msg', answer: 'msg', accepted: 'check', approved: 'person',
   duel: 'swords', duel_done: 'swords', duel_ok: 'swords', duel_no: 'swords',
   friend_req: 'addFriend', friend_ok: 'friend', friend_post: 'friends', friend_room: 'video',
-  news: 'news',
+  news: 'news', pro_on: 'sparkle', pro_refused: 'alert',
 };
 
 
@@ -53,7 +56,7 @@ export default function Notifications({ items }) {
     <>
       <header className="head">
         <div className="head-row">
-          <Link href="/feed" className="icobtn" aria-label={t('رجوع')}><Icon name="chevR" size={19} /></Link>
+          <BackButton fallback="/feed" size={19} />
           <div className="grow">
             <div className="head-t">{t('الإشعارات')}</div>
             <div className="head-s">

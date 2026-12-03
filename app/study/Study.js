@@ -14,6 +14,7 @@ import { useEffect, useState } from 'react';
 import Link from '@/components/Link';
 import Icon from '@/components/Icon';
 import { badgeOf, inProgram, isTunisian, PROGRAM_COOKIE } from '@/lib/data-core';
+import ProArt from '@/components/ProArt';
 import SubjectBanner from '@/components/SubjectBanner';
 import { dueCount } from '@/lib/review';
 import { useT } from '@/components/Lang';
@@ -102,17 +103,17 @@ export default function Study({ promos, modules: all, mine, waiting = 0, program
         {/* ---------- the four tools: compact, so the subjects come up the screen ---------- */}
         <div className="st-tools2 r2">
           <Link href="/quiz" className="st-t2">
-            <span className="st-t2-ic"><Icon name="quiz" size={20} /></span><b>{t('اختبر نفسك')}</b>
+            <ProArt name="qcm" size={34} /><b>QCM</b>
           </Link>
           <Link href="/duel" className="st-t2">
-            <span className="st-t2-ic"><Icon name="swords" size={20} /></span><b>{t('التحدّي')}</b>
+            <ProArt name="duel" size={34} /><b>{t('التحدّي')}</b>
             {waiting > 0 && <i className="st-t2-n">{waiting}</i>}
           </Link>
           <Link href="/notes" className="st-t2">
-            <span className="st-t2-ic"><Icon name="book2" size={20} /></span><b>{t('الملخصات')}</b>
+            <ProArt name="notes" size={34} /><b>{t('الملخصات')}</b>
           </Link>
           <Link href="/review" className="st-t2">
-            <span className="st-t2-ic"><Icon name="clock" size={20} /></span><b>{t('المراجعة')}</b>
+            <ProArt name="cartes" size={34} /><b>{t('المراجعة')}</b>
             {due > 0 && <i className="st-t2-n">{due}</i>}
           </Link>
         </div>

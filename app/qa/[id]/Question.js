@@ -2,8 +2,8 @@
 
 // One question, and what people said.
 
+import BackButton from '@/components/BackButton';
 import { useState } from 'react';
-import Link from '@/components/Link';
 import Icon from '@/components/Icon';
 import Flag from '@/components/Flag';
 import { useT } from '@/components/Lang';
@@ -59,7 +59,7 @@ export default function Question({ post, subject, answers: first, me }) {
     <>
       <header className="head">
         <div className="head-row">
-          <Link href="/qa" className="icobtn" aria-label={t('رجوع')}><Icon name="chevR" size={19} /></Link>
+          <BackButton fallback="/qa" size={19} />
           <div className="grow">
             <div className="head-t">{t('سؤال')}</div>
             <div className="head-s">
