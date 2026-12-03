@@ -14,6 +14,7 @@ import Icon from '@/components/Icon';
 import { supabase } from '@/lib/supabase/browser';
 import { authMessage } from '@/lib/auth-error';
 import { PROMOS, badgeOf } from '@/lib/data-core';
+import { meantEmail, passwordTries, refused } from '@/lib/sign-in';
 import { isFirstYear, normaliseUsername } from '@/lib/identity';
 import { useT, LangSwitch } from '@/components/Lang';
 
@@ -83,11 +84,30 @@ export default function LoginForm({ years = PROMOS }) {
   };
 
   const signIn = async () => {
-    const { data, error } = await supabase().auth.signInWithPassword({
-      email: email.trim(), password,
-    });
-    if (error) throw error;
-    if (data?.user?.app_metadata?.must_change_pw) {
+    const typed = email.trim();
+    let data = null;
+    let error = null;
+    // An email goes to Supabase straight from the phone. A username, a number,
+    // or an email Supabase does not know, is for our server to recognise.
+    if (/^[^@\s]+@[^@\s]+$/.test(typed)) {
+      for (const pw of passwordTries(password)) {
+        ({ data, error } = await supabase().auth.signInWithPassword({ email: typed, password: pw }));
+        if (!error || !refused(error)) break;
+      }
+      if (error && !refused(error)) throw error;
+    }
+    let renewing = data?.user?.app_metadata?.must_change_pw;
+    if (!data?.user) {
+      const res = await fetch('/api/auth/sign-in', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ who: typed, password }),
+      });
+      const said = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(said.error || t('تعذّر الدخول'));
+      renewing = said.renew;
+    }
+    if (renewing) {
       setHow('renew'); setState('idle'); setShowPw(false);
       return;
     }
@@ -270,10 +290,16 @@ export default function LoginForm({ years = PROMOS }) {
 
         {how !== 'link' && how !== 'renew' && (
           <>
-            <label className="login-lbl" htmlFor="lg-email">{t('البريد الإلكتروني')}</label>
-            <input id="lg-email" className="login-input" type="email" dir="ltr" inputMode="email"
-              autoComplete="email" placeholder="you@example.com"
+            <label className="login-lbl" htmlFor="lg-email">{how === 'join' ? t('البريد الإلكتروني') : t('البريد أو اسم المستخدم')}</label>
+            <input id="lg-email" className="login-input" type={how === 'join' ? 'email' : 'text'} dir="ltr" inputMode="email"
+              autoComplete={how === 'join' ? 'email' : 'username'} placeholder={how === 'join' ? 'you@example.com' : ''}
+              autoCapitalize="none" autoCorrect="off" spellCheck={false}
               value={email} onChange={(e) => setEmail(e.target.value)} />
+            {how === 'join' && meantEmail(email) && (
+              <button type="button" className="login-forgot" onClick={() => setEmail(meantEmail(email))}>
+                {t('هل تقصد {email}؟', { email: meantEmail(email) })}
+              </button>
+            )}
           </>
         )}
 
@@ -282,6 +308,7 @@ export default function LoginForm({ years = PROMOS }) {
             <label className="login-lbl" htmlFor="lg-pw">{t('كلمة السر')}</label>
             <div className="login-pw">
               <input id="lg-pw" className="login-input" type={showPw ? 'text' : 'password'} dir="ltr"
+                autoCapitalize="none" autoCorrect="off" spellCheck={false}
                 autoComplete={how === 'join' ? 'new-password' : 'current-password'}
                 placeholder={how === 'join' ? t('8 أحرف على الأقل') : ''}
                 value={password} onChange={(e) => setPassword(e.target.value)} />
