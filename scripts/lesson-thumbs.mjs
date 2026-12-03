@@ -55,9 +55,9 @@ const page = await ctx.newPage();
 
 // Signed in, as the mock's owner.
 await page.goto(`${BASE}/login`, { waitUntil: 'domcontentloaded' });
-await page.locator('input[type=password]').waitFor({ timeout: 60000 });
-await page.locator('input[type=email]').fill('owner@unem.mr');
-await page.locator('input[type=password]').fill('x');
+await page.locator('#lg-pw').waitFor({ timeout: 60000 });
+await page.locator('#lg-email').fill('owner@unem.mr');
+await page.locator('#lg-pw').fill('x');
 await Promise.all([
   page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 60000 }).catch(() => {}),
   page.locator('form button.btn.p').click(),

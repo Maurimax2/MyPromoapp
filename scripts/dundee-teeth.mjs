@@ -2,18 +2,15 @@
 // CC BY 4.0), read and fitted onto Dental Scope's arches for
 // scripts/carve-dents.mjs.
 //
-// Each scan comes at its own scale and its own angle — measured in the same
-// units, their canine is 19.8 long and their Carabelli molar 68 — so none can
-// be placed by hand. Each is fitted by shape onto Dental Scope's tooth in the
-// same place: a similarity (rotation, one scale, shift) found by closest
-// points, the way the ear scanner is fitted onto the body. A tooth arrives at
-// any angle, so the fit starts from both teeth's principal axes, tries every
-// way of matching them, and both hands — Dundee scanned one side, and the
-// other side is its mirror — and keeps whichever lands closest.
+// Each scan comes at its own scale, but every one is posed the way it stands in
+// the mouth, as a LEFT tooth: y up, z forward, x to the patient's left, the
+// uppers with their crown down. So a left tooth goes in as it is and a right
+// one as its mirror, and the fit only settles the size and the last few
+// degrees, by closest points on Dental Scope's tooth in the same place.
 
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { grid, similarity, move, sample, centroid, flipWinding } from './spl-lib.mjs';
+import { grid, similarity, move, sample, centroid } from './spl-lib.mjs';
 
 /** The scan for each place in a quadrant, upper and lower. */
 export const DUNDEE_FILE = {
@@ -87,84 +84,68 @@ function creditOf(dir) {
 
 // ------------------------------------------------------------------ fitting
 
-/** Principal axes of a point cloud, longest first (Jacobi on the covariance). */
-function axes(points) {
-  const c = [0, 0, 0];
-  for (const p of points) for (let k = 0; k < 3; k++) c[k] += p[k] / points.length;
-  const a = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
-  for (const p of points) for (let r = 0; r < 3; r++) for (let s = 0; s < 3; s++) a[r][s] += (p[r] - c[r]) * (p[s] - c[s]);
-  const V = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
-  for (let sweep = 0; sweep < 50; sweep++) {
-    for (let p = 0; p < 3; p++) for (let q = p + 1; q < 3; q++) {
-      if (Math.abs(a[p][q]) < 1e-18) continue;
-      const th = (a[q][q] - a[p][p]) / (2 * a[p][q]);
-      const t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1));
-      const cs = 1 / Math.sqrt(t * t + 1), sn = t * cs;
-      for (let k = 0; k < 3; k++) { const x = a[k][p], y = a[k][q]; a[k][p] = cs * x - sn * y; a[k][q] = sn * x + cs * y; }
-      for (let k = 0; k < 3; k++) { const x = a[p][k], y = a[q][k]; a[p][k] = cs * x - sn * y; a[q][k] = sn * x + cs * y; }
-      for (let k = 0; k < 3; k++) { const x = V[k][p], y = V[k][q]; V[k][p] = cs * x - sn * y; V[k][q] = sn * x + cs * y; }
-    }
-  }
-  const order = [0, 1, 2].sort((i, j) => a[j][j] - a[i][i]);
-  const rms = Math.sqrt(points.reduce((n, p) => n + (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2, 0) / points.length);
-  return { c, rms, v: order.map((i) => [V[0][i], V[1][i], V[2][i]]) };
-}
-const det = (A) => A[0][0] * (A[1][1] * A[2][2] - A[1][2] * A[2][1]) - A[0][1] * (A[1][0] * A[2][2] - A[1][2] * A[2][0]) + A[0][2] * (A[1][0] * A[2][1] - A[1][1] * A[2][0]);
+const D2R = Math.PI / 180;
+const spin = (deg) => {
+  const c = Math.cos(deg * D2R), s = Math.sin(deg * D2R);
+  return [[c, 0, s], [0, 1, 0], [-s, 0, c]];
+};
+const extent = (P) => [0, 1, 2].map((k) => {
+  let lo = Infinity, hi = -Infinity; for (const p of P) { lo = Math.min(lo, p[k]); hi = Math.max(hi, p[k]); } return hi - lo;
+});
 
 /**
  * The similarity that lays `src` (a scan) onto `dst` (Dental Scope's tooth),
- * both flat position arrays. Returns { T, mirror, err } — err the mean
+ * both flat position arrays. Returns { T, err, turn } — err the mean
  * distance, both ways, in dst's units.
+ *
+ * The scan is never turned round to fit better: an incisor's two faces are so
+ * alike that a closest-point fit, free to choose, put both lower central
+ * incisors in back to front. `scale` is the size it is drawn at: left to
+ * choose, closest points shrink one tooth into the middle of the other.
  */
-export function fitTooth(src, dst) {
+export function fitTooth(src, dst, { upper = false, scale }) {
+  // The crown is what shows and what touches its neighbours: it counts for
+  // more than the root, whose length differs from one mouth to the next.
   const D = sample(dst, 3000);
-  const near = grid(Float32Array.from(D.flat()), Math.max(...[0, 1, 2].map((k) => {
-    let lo = Infinity, hi = -Infinity; for (const p of D) { lo = Math.min(lo, p[k]); hi = Math.max(hi, p[k]); } return hi - lo;
-  })) / 30);
-  const da = axes(D);
+  const ys = D.map((p) => p[1]), lo = Math.min(...ys), hi = Math.max(...ys);
+  const crown = (y) => (upper ? (hi - y) : (y - lo)) / (hi - lo);
+  const near = grid(Float32Array.from(D.flat()), Math.max(...extent(D)) / 20);
+  const S = sample(src, 900);
+  const cs = centroid(Float32Array.from(S.flat())), cd = centroid(Float32Array.from(D.flat()));
   let best = null;
-  for (const mirror of [false, true]) {
-    const S = sample(src, 1500).map(([x, y, z]) => (mirror ? [-x, y, z] : [x, y, z]));
-    const sa = axes(S);
-    for (const perm of [[0, 1, 2], [0, 2, 1]]) {
-      for (const sg of [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]]) {
-        // Columns: the scan's axes, matched to the target's in this order and sense.
-        const A = [0, 1, 2].map((i) => sa.v[perm[i]].map((x) => x * sg[i]));
-        const B = da.v;
-        if (det(A) * det(B) < 0) A[2] = A[2].map((x) => -x);
-        const R = [0, 1, 2].map((r) => [0, 1, 2].map((c) => B[0][r] * A[0][c] + B[1][r] * A[1][c] + B[2][r] * A[2][c]));
-        const s = da.rms / sa.rms;
-        const t = [0, 1, 2].map((k) => da.c[k] - s * (R[k][0] * sa.c[0] + R[k][1] * sa.c[1] + R[k][2] * sa.c[2]));
-        let T = { R, s, t };
-        for (let it = 0; it < 40; it++) {
-          const hits = [];
-          for (const p of S) { const h = near(...move(T, p)); if (h) hits.push([p, h]); }
-          hits.sort((a, b) => a[1][3] - b[1][3]);
-          const keep = hits.slice(0, Math.ceil(hits.length * 0.9));
-          T = similarity(keep.map((k) => k[0]), keep.map((k) => k[1].slice(0, 3)), keep.map(() => 1));
-        }
-        // Both ways, so a scan shrunk into one part of the tooth does not win.
-        const moved = S.map((p) => move(T, p));
-        const back = grid(Float32Array.from(moved.flat()), da.rms / 10);
-        let fwd = 0, rev = 0;
-        for (const p of moved) fwd += near(...p)[3];
-        for (const p of D) rev += back(...p)[3];
-        const err = (fwd / moved.length + rev / D.length) / 2;
-        if (!best || err < best.err) best = { T, mirror, err };
-      }
+  for (const deg of [-25, 0, 25]) {
+    const R = spin(deg);
+    let T = { R, s: scale, t: [0, 1, 2].map((k) => cd[k] - scale * (R[k][0] * cs[0] + R[k][1] * cs[1] + R[k][2] * cs[2])) };
+    for (let it = 0; it < 40; it++) {
+      const hits = S.map((p) => [p, near(...move(T, p))]).filter((h) => h[1]).sort((a, b) => a[1][3] - b[1][3]);
+      const keep = hits.slice(0, Math.ceil(hits.length * 0.9));
+      const from = keep.map((k) => k[0]), to = keep.map((k) => k[1].slice(0, 3));
+      const w = to.map((q) => (crown(q[1]) > 0.5 ? 3 : 1));
+      T = similarity(from, to, w);
+      const sum = w.reduce((a, b) => a + b, 0);
+      const mean = (P) => [0, 1, 2].map((k) => P.reduce((n, p, i) => n + p[k] * w[i], 0) / sum);
+      const a = mean(from), b = mean(to);
+      T = { R: T.R, s: scale, t: [0, 1, 2].map((k) => b[k] - scale * (T.R[k][0] * a[0] + T.R[k][1] * a[1] + T.R[k][2] * a[2])) };
     }
+    const moved = S.map((p) => move(T, p));
+    const back = grid(Float32Array.from(moved.flat()), Math.max(...extent(D)) / 20);
+    let fwd = 0, rev = 0;
+    for (const p of moved) fwd += near(...p)[3];
+    for (const p of D) rev += back(...p)[3];
+    const err = (fwd / moved.length + rev / D.length) / 2;
+    const turn = Math.atan2(T.R[0][2] - T.R[2][0], T.R[0][0] + T.R[2][2]) / D2R;
+    if (Math.abs(turn) < 60 && T.R[1][1] > 0.5 && (!best || err < best.err)) best = { T, err, turn };
   }
   return best;
 }
 
-/** The scan's triangles, moved by a fit (mirrored first if the fit says so). */
-export function place(scan, { T, mirror }) {
+/** The scan's triangles, moved by a fit. */
+export function place(scan, { T }) {
   const p = scan.positions, out = new Float32Array(p.length);
   for (let i = 0; i < p.length; i += 3) {
-    const q = move(T, [mirror ? -p[i] : p[i], p[i + 1], p[i + 2]]);
+    const q = move(T, [p[i], p[i + 1], p[i + 2]]);
     out[i] = q[0]; out[i + 1] = q[1]; out[i + 2] = q[2];
   }
-  return { positions: out, indices: mirror ? flipWinding(scan.indices) : scan.indices };
+  return { positions: out, indices: scan.indices };
 }
 
-export { centroid };

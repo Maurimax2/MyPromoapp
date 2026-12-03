@@ -33,7 +33,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import os from 'node:os';
 import { normalsOf } from './fbx-meshes.mjs';
-import { centroid, boxOf, glb } from './spl-lib.mjs';
+import { centroid, boxOf, glb, flipWinding } from './spl-lib.mjs';
 import { DUNDEE_FILE, readScan, fitTooth, place } from './dundee-teeth.mjs';
 
 const arg = (name, fallback) => {
@@ -45,7 +45,7 @@ const DUNDEE = arg('dundee', null) ? resolve(arg('dundee')) : null;
 // Metres. Two different people's teeth differ by about half a millimetre to a
 // millimetre on average (the fits run 0.5–1.0 mm); a scan laid on the wrong
 // way round lands well past 1.5 mm. Past this, the scan is not trusted there.
-const MAX_FIT = 0.0012;
+const MAX_FIT = 0.0015;
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
 const SRC = resolve(arg('src', '../dental-scope'));
@@ -110,10 +110,10 @@ const SKIP = /sinus/;
 // How much of each system's detail is kept. Dental Scope's teeth are about
 // 20,000 triangles each, well past what a phone shows on a whole mouth;
 // one tooth studied alone comes from its own file.
-// Dundee's teeth are 46,000 to 96,000 triangles each; about a tenth of that
+// Dundee's teeth are 46,000 to 96,000 triangles each; about a sixth of that
 // keeps their grooves and cusps on a phone.
 const RATIO = DUNDEE
-  ? { 'dents-sup': 0.11, 'dents-inf': 0.11, maxillaire: 0.3, mandibule: 0.3 }
+  ? { 'dents-sup': 0.16, 'dents-inf': 0.16, maxillaire: 0.3, mandibule: 0.3 }
   : { 'dents-sup': 0.22, 'dents-inf': 0.22, maxillaire: 0.3, mandibule: 0.3 };
 const ORDER = ['dents-sup', 'dents-inf', 'maxillaire', 'mandibule'];
 const OPEN = THREE.MathUtils.degToRad(10);
@@ -155,9 +155,37 @@ function geometryOf(o, lower) {
 // ------------------------------------------------------------------ Dundee
 
 const scans = new Map();
+const pairs = new Map();
+/** The side of a square as big as the surface: a size no way of holding it changes. */
+function areaOf({ positions: p, indices: ix }) {
+  let sum = 0;
+  for (let i = 0; i < ix.length; i += 3) {
+    const [a, b, c] = [ix[i] * 3, ix[i + 1] * 3, ix[i + 2] * 3];
+    const u = [0, 1, 2].map((k) => p[b + k] - p[a + k]), w = [0, 1, 2].map((k) => p[c + k] - p[a + k]);
+    sum += Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2;
+  }
+  return Math.sqrt(sum);
+}
 const credits = new Set();
 const fits = [];
 const kept = [];
+// Millimetres. Two people's teeth in one jaw: these roots came out through the
+// gum at their tip, so the tip is bent back towards the tongue; and the upper
+// central incisors stood apart, so each is moved to the midline.
+const BEND = { sup2: 1.3, inf3: 1.2 };
+const CLOSE = { sup1: 0.3 };
+function settle(mesh, arch, d) {
+  const bend = (BEND[arch + d] || 0) / 1000, shift = (CLOSE[arch + d] || 0) / 1000;
+  if (!bend && !shift) return mesh;
+  const p = mesh.positions, [lo, hi] = boxOf(p), c = centroid(p);
+  const len = Math.hypot(c[0], c[2] + 0.01), back = [-c[0] / len, -(c[2] + 0.01) / len];
+  for (let i = 0; i < p.length; i += 3) {
+    const root = Math.max(0, ((arch === 'sup' ? p[i + 1] - lo[1] : hi[1] - p[i + 1]) / (hi[1] - lo[1]) - 0.45) / 0.55);
+    p[i] += back[0] * bend * root * root - shift;
+    p[i + 2] += back[1] * bend * root * root;
+  }
+  return mesh;
+}
 /** The Dundee scan for this tooth, fitted onto Dental Scope's (`target`, metres). */
 function scanned(fdi, target) {
   const q = Math.floor(fdi / 10), d = fdi % 10;
@@ -166,12 +194,25 @@ function scanned(fdi, target) {
   if (!existsSync(join(dir, 'scene.gltf'))) { kept.push(`${fdi} (no scan)`); return target; }
   if (!scans.has(name)) scans.set(name, readScan(dir));
   const scan = scans.get(name);
-  const fit = fitTooth(scan.positions, target.positions);
+  // Dental Scope's arches are exact mirrors, so the left tooth is fitted and
+  // the right one is its mirror: the pair can never disagree.
+  const right = q === 1 || q === 4;
+  const twin = (right ? { 1: 2, 4: 3 }[q] : { 2: 1, 3: 4 }[q]) * 10 + d;
+  if (!pairs.has(name)) {
+    const other = geometryOf(found.find((o) => o.name === `tooth-${twin}`), q > 2);
+    const left = right ? other : target;
+    const fit = fitTooth(scan.positions, left.positions, { upper: q < 3, scale: areaOf(left) / areaOf(scan) });
+    const x0 = centroid(target.positions)[0] + centroid(other.positions)[0];
+    pairs.set(name, { fit, x0 });
+  }
+  const { fit, x0 } = pairs.get(name);
   fits.push({ fdi, err: fit.err });
-  console.log(`  ${fdi}  ${name.padEnd(28)} ${fit.mirror ? 'mirrored' : 'as is   '}  fit ${(fit.err * 1000).toFixed(2)} mm`);
+  console.log(`  ${fdi}  ${name.padEnd(28)} ${right ? 'mirrored' : 'as is   '}  turned ${fit.turn.toFixed(0).padStart(3)}°  fit ${(fit.err * 1000).toFixed(2)} mm`);
   if (fit.err > MAX_FIT) { kept.push(`${fdi} (${(fit.err * 1000).toFixed(1)} mm)`); return target; }
   if (scan.credit) credits.add(scan.credit);
-  return place(scan, fit);
+  const placed = settle(place(scan, fit), q < 3 ? 'sup' : 'inf', d);
+  if (!right) return placed;
+  return { positions: placed.positions.map((x, i) => (i % 3 ? x : x0 - x)), indices: flipWinding(placed.indices) };
 }
 
 const systems = new Map(ORDER.map((s) => [s, []]));

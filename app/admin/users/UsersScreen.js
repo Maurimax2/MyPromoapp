@@ -244,16 +244,18 @@ function NewPassword({ person }) {
   // What the student is sent: Arabic, like everything sent to somebody else.
   const message = `مرحبًا، هذه كلمة سر مؤقتة لحسابك في MyPromo:\n${temp}\nادخل بها ببريدك ${person.email}، وسيُطلب منك اختيار كلمة سر جديدة.`;
   const copy = async () => {
-    try { await navigator.clipboard.writeText(temp); setCopied(true); } catch { /* shown anyway */ }
+    try { await navigator.clipboard.writeText(message); setCopied(true); } catch { /* shown anyway */ }
   };
 
   if (state === 'done') {
     return (
       <div className="usr-temp">
-        <div className="usr-mail">كلمة السر المؤقتة — تظهر مرة واحدة:</div>
+        <div className="usr-mail">كلمة السر المؤقتة — تظهر مرة واحدة، وتعمل لهذا الحساب فقط:</div>
+        <b dir="auto">{person.full_name || person.username}</b>
+        <div className="usr-mail" dir="ltr">{person.email}</div>
         <div className="usr-temp-pw" dir="ltr">{temp}</div>
         <div className="usr-acts">
-          <button className="btn g sm" onClick={copy}>{copied ? 'نُسخت' : 'انسخ'}</button>
+          <button className="btn g sm" onClick={copy}>{copied ? 'نُسخت' : 'انسخ الرسالة'}</button>
           {person.phone && (
             <a className="btn p sm" target="_blank" rel="noreferrer"
               href={`${whatsappLink(person.phone)}?text=${encodeURIComponent(message)}`}>
@@ -271,7 +273,7 @@ function NewPassword({ person }) {
       {state === 'ask' || state === 'busy' ? (
         <div className="usr-acts">
           <button className="btn p sm" disabled={state === 'busy'} onClick={make}>
-            {state === 'busy' ? '…' : 'نعم، اصنع كلمة سر مؤقتة'}
+            {state === 'busy' ? '…' : <>نعم، لحساب <bdi>{person.full_name || person.username}</bdi></>}
           </button>
           <button className="btn g sm" disabled={state === 'busy'} onClick={() => setState('idle')}>إلغاء</button>
         </div>
