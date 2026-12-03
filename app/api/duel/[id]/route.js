@@ -13,7 +13,6 @@ import { getT } from '@/lib/lang';
 
 export const runtime = 'nodejs';
 
-const WHO = (p) => p?.full_name || p?.email?.split('@')[0] || 'زميلك';
 
 export async function POST(request, { params }) {
   const t = await getT();
@@ -56,9 +55,7 @@ export async function POST(request, { params }) {
     await notify({
       person: duel.challenger, actor: me.id,
       kind: action === 'accept' ? 'duel_ok' : 'duel_no',
-      body: action === 'accept'
-        ? `${WHO(duel.b)} قبل التحدّي — ${duel.title}`
-        : `${WHO(duel.b)} اعتذر عن ${duel.title}`,
+      body: duel.title,
     });
 
     return NextResponse.json({ ok: true, state: to });

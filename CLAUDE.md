@@ -235,6 +235,12 @@ necessity, not a preference.
 - **Nobody is ever notified about their own doing.** Liking your own post
   tells you nothing you did not just do.
 - Opening the screen marks them read. There is no button for that.
+- **The evening push is a question about the student's own studying**, never an
+  announcement (owner, 2026-12-03: «did you study today?»). `lib/evening.js`
+  writes it: their name, a fact the server really has, no gendered word, the
+  same words never two evenings running.
+- **Never return a Capacitor plugin bare from an async function** (it answers to
+  `then`, so `await` hangs): no phone was registered for push until 2026-12-03.
 - Writing a notification can fail without the thing itself failing: the like
   matters, being told about it does not.
 

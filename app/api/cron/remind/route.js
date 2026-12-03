@@ -1,29 +1,28 @@
-// The evening reminder — once a day, at six in Nouakchott (vercel.json).
+// The evening message — once a day, at six in Nouakchott (vercel.json).
 //
-// Only to people who can be woken, have not turned reminders off, and have
-// not studied today. One of two things, never both:
-//
-//   a streak that ends tonight  «سلسلتك: 12 يومًا — لا تكسرها الليلة»
-//   no streak                   tomorrow's first lecture, so it can be read tonight
-//
-// Somebody who has not opened a lecture in two weeks is not nagged every
-// evening — once a week, on Saturday, when the week and its board are new.
+// One message at most, a question about their own studying: what it says is
+// lib/evening.js. Somebody whose phone has not opened the app in two weeks is
+// not asked every evening — once a week, on Saturday.
 //
 // Called by Vercel's scheduler with `Authorization: Bearer $CRON_SECRET`.
 // Without CRON_SECRET set it refuses everybody, which is the safe way round.
 
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { pushTo, pushReady } from '@/lib/push';
+import { pushEach, pushReady } from '@/lib/push';
 import { streaksOf } from '@/lib/days';
 import { dayOf } from '@/lib/habit';
-import { sessionsOf, hasPlanning, agenda } from '@/lib/timetable';
+import { sessionsOf, hasPlanning } from '@/lib/timetable';
+import { withLinks } from '@/lib/timetable-links';
+import { subjectsOf } from '@/lib/catalogue';
+import { inProgram } from '@/lib/data-core';
+import { eveningMessage, firstName, dayAfter } from '@/lib/evening';
+import { planSubjects } from '@/lib/plan';
+import { layOut } from '@/lib/plan-core';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
-
-const plural = (n) => (n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? `${n} أيام` : `${n} يومًا`);
 
 export async function GET(request) {
   const secret = process.env.CRON_SECRET;
@@ -37,15 +36,15 @@ export async function GET(request) {
   const saturday = new Date(`${today}T12:00:00Z`).getUTCDay() === 6;
 
   // Who can be woken at all.
-  const people = new Set();
+  const people = new Map();              // person → the last day their phone opened the app
   for (let from = 0; from < 200000; from += 1000) {
-    const { data, error } = await db.from('push_devices').select('person').range(from, from + 999);
+    const { data, error } = await db.from('push_devices').select('person, seen_at').order('id').range(from, from + 999);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    for (const d of data || []) people.add(d.person);
+    for (const d of data || []) if (!(people.get(d.person) > d.seen_at)) people.set(d.person, d.seen_at);
     if (!data || data.length < 1000) break;
   }
   if (!people.size) return NextResponse.json({ sent: 0 });
-  const ids = [...people];
+  const ids = [...people].filter(([, seen]) => saturday || Date.now() - Date.parse(seen) < 14 * 86400000).map(([id]) => id);
 
   // …minus those who turned reminders off, or were already reminded today.
   const skip = new Set();
@@ -61,39 +60,53 @@ export async function GET(request) {
   const left = ids.filter((id) => !skip.has(id));
   if (!left.length) return NextResponse.json({ sent: 0 });
 
-  // Their days, and their year — the question of the day is per year.
-  const [streaks, promos] = await Promise.all([
+  // Their days, their year, and the program of those who have one.
+  const [streaks, promos, plans, friends] = await Promise.all([
     streaksOf(left, today),
     (async () => {
       const out = new Map();
       for (let i = 0; i < left.length; i += 200) {
-        const { data } = await db.from('profiles').select('id, promo, status')
+        const { data } = await db.from('profiles').select('id, full_name, promo, status, role')
           .in('id', left.slice(i, i + 200));
-        for (const p of data || []) if (p.status === 'approved') out.set(p.id, p.promo);
+        for (const p of data || []) if (p.status === 'approved') out.set(p.id, p);
       }
       return out;
     })(),
+    plansOf(db, left),
+    friendsToday(db, left, today),
   ]);
 
-  const streakers = new Map();           // run length → people
-  const askers = new Map();              // promo → people
+  const told = new Map();                // person → their message
+  const planning = new Map();
+  const subjects = new Map();
   for (const id of left) {
-    const s = streaks.get(id);
-    if (!promos.has(id) || s?.today) continue;           // studied today: nothing to say
-    if (s?.current > 0) {
-      if (!streakers.has(s.current)) streakers.set(s.current, []);
-      streakers.get(s.current).push(id);
-      continue;
+    const me = promos.get(id);
+    if (!me) continue;
+    const promo = me.promo || 'pcem2';
+    if (!planning.has(promo)) planning.set(promo, await aroundTonight(db, promo, today));
+
+    let plan = [];
+    const mine = plans.get(id);
+    if (mine && (mine.pro || ['owner', 'admin', 'editor'].includes(me.role))) {
+      try {
+        if (!subjects.has(promo)) subjects.set(promo, await planSubjects(promo));
+        plan = (layOut(subjects.get(promo), mine).days[today] || []).filter((x) => !x.done && x.at != null);
+      } catch { /* a program that will not lay out: the rest still holds */ }
     }
+    const s = streaks.get(id);
     const last = [...(s?.days?.keys() || [])].sort().pop();
-    const quiet = !last || (Date.parse(today) - Date.parse(last)) / 86400000 > 14;
-    if (quiet && !saturday) continue;
-    const promo = promos.get(id) || 'pcem2';
-    if (!askers.has(promo)) askers.set(promo, []);
-    askers.get(promo).push(id);
+    const msg = eveningMessage({
+      id, today, plan, name: me.full_name, planning: planning.get(promo),
+      studied: !!s?.today, streak: s && !s.today ? s.current : 0,
+      away: last ? Math.round((Date.parse(today) - Date.parse(last)) / 86400000) : null,
+      done: s?.days?.get(today) || 0,
+      week: [...(s?.days?.keys() || [])].filter((d) => Date.parse(today) - Date.parse(d) < 7 * 86400000).length,
+      friend: friends.get(id) || '',
+    });
+    if (msg) told.set(id, msg);
   }
 
-  const chosen = [...streakers.values(), ...askers.values()].flat();
+  const chosen = [...told.keys()];
   if (!chosen.length) return NextResponse.json({ sent: 0 });
 
   // Written down before sending: a job that runs twice sends once.
@@ -101,30 +114,49 @@ export async function GET(request) {
     await db.from('push_log').insert(chosen.slice(i, i + 500).map((person) => ({ person, kind: 'remind', day: today })));
   }
 
-  let sent = 0;
-  for (const [run, who] of streakers) {
-    const r = await pushTo(who, {
-      kind: 'streak', title: `🔥 ${plural(run)} متتالية`,
-      body: 'سلسلتك تنتهي الليلة — افتح محاضرة أو أجب عن أسئلة المراجعة لتبقيها', url: '/feed', tag: 'remind',
-    });
-    sent += r.sent || 0;
-  }
-  for (const [promo, who] of askers) {
-    // What the faculty's planning has tomorrow. A reminder that says which
-    // lecture is better than one that says "study".
-    const next = hasPlanning(promo) ? agenda(sessionsOf(promo)).next : null;
-    const soon = next && next.daysTo <= 1 ? next : null;
-    const r = await pushTo(who, soon
-      ? {
-          kind: 'daily', title: 'محاضرتك القادمة', url: '/timetable', tag: 'remind',
-          body: `${soon.module}${soon.title ? ` — ${soon.title}` : ''} · ${soon.start}`.slice(0, 140),
-        }
-      : {
-          kind: 'daily', title: saturday ? 'أسبوع جديد، ترتيب جديد' : 'وقت المراجعة', url: '/feed', tag: 'remind',
-          body: 'سؤال أو اثنان مما درسته — دقيقة واحدة وتبدأ سلسلتك',
-        });
-    sent += r.sent || 0;
-  }
+  const { sent } = await pushEach(told);
+  return NextResponse.json({ sent, people: chosen.length });
+}
 
-  return NextResponse.json({ sent, streaks: [...streakers.values()].flat().length, daily: [...askers.values()].flat().length });
+/** Today's and tomorrow's lectures, each with the file it opens when known. */
+async function aroundTonight(db, promo, today) {
+  if (!hasPlanning(promo)) return [];
+  const near = sessionsOf(promo).filter((x) => x.date === today || x.date === dayAfter(today));
+  try {
+    return await withLinks(near, inProgram(await subjectsOf(promo), 'own').map((m) => ({ id: m.id, name: m.name })), db);
+  } catch { return near; }
+}
+
+/** person → the first name of a friend who studied today. */
+async function friendsToday(db, ids, today) {
+  const out = new Map();
+  const { data: rows } = await db.from('study_days').select('person, profile:profiles(full_name)').eq('day', today).limit(1000);
+  const names = new Map((rows || []).map((r) => [r.person, firstName(r.profile?.full_name)]).filter(([, n]) => n));
+  if (!names.size) return out;
+  const mine = new Set(ids);
+  for (let from = 0; from < 20000; from += 1000) {
+    const { data } = await db.from('friends').select('a, b').not('accepted_at', 'is', null)
+      .order('a').order('b').range(from, from + 999);
+    for (const { a, b } of data || []) {
+      if (mine.has(a) && names.has(b)) out.set(a, names.get(b));
+      if (mine.has(b) && names.has(a)) out.set(b, names.get(a));
+    }
+    if (!data || data.length < 1000) break;
+  }
+  return out;
+}
+
+/** person → { answers, done, edits, pro } for those who made a program. */
+async function plansOf(db, ids) {
+  const out = new Map();
+  for (let i = 0; i < ids.length; i += 200) {
+    const group = ids.slice(i, i + 200);
+    const [{ data: rows }, { data: pro }] = await Promise.all([
+      db.from('plans').select('user_id, answers, done, edits').in('user_id', group),
+      db.from('pro').select('user_id').in('user_id', group).gt('until', new Date().toISOString()),
+    ]);
+    const paid = new Set((pro || []).map((p) => p.user_id));
+    for (const r of rows || []) if (r.answers?.free) out.set(r.user_id, { ...r, pro: paid.has(r.user_id) });
+  }
+  return out;
 }

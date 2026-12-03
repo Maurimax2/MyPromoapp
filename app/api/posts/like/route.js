@@ -32,8 +32,16 @@ export async function POST(request) {
 
   // Only on the way up: unliking is not news.
   if (on && !error) {
-    const { data: p } = await db.from('posts').select('author, body').eq('id', post).maybeSingle();
-    if (p) await notify({ person: p.author, actor: profile.id, kind: 'like', post, body: p.body });
+    const { data: p } = await db.from('posts').select('author, body, likes').eq('id', post).maybeSingle();
+    // Every like is in the bell; the phone is woken for the first, then at 5,
+    // 10, 25 and 50 — thirty likes are not thirty buzzes.
+    const n = p?.likes || 1;
+    if (p) {
+      await notify({
+        person: p.author, actor: profile.id, kind: 'like', post, body: p.body,
+        count: n, push: [1, 5, 10, 25, 50, 100].includes(n),
+      });
+    }
   }
 
   return NextResponse.json({ ok: true });

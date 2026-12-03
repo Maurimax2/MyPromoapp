@@ -12,7 +12,7 @@ export default async function NotificationsPage() {
 
   const db = supabaseAdmin();
   const mine = (cols) => db.from('notifications').select(cols)
-    .eq('person', me.id).order('created_at', { ascending: false }).limit(50);
+    .eq('person', me.id).order('created_at', { ascending: false }).limit(80);
   // `link` and `announcement` come with push.sql; before it is pasted the
   // bell reads what it always read.
   let { data: rows, error } = await mine('id, kind, post, comment, body, created_at, seen, actor, link, announcement');

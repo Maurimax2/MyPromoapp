@@ -45,7 +45,7 @@ export default function PushAsk() {
     <section className="pa r3">
       <span className="pa-ic"><Icon name="bell" size={21} weight="fill" /></span>
       <span className="grow">
-        <b>{t('لا تفوّتك دفعتك')}</b>
+        <b>{t('نسأل عنك كل مساء؟')}</b>
         {(state === 'install' || state === 'error') && <s>
           {state === 'install'
             ? t(

@@ -10,13 +10,16 @@ import BackButton from '@/components/BackButton';
 import { useEffect } from 'react';
 import Link from '@/components/Link';
 import Icon from '@/components/Icon';
+import PushAsk from '@/app/feed/PushAsk';
 import { useT } from '@/components/Lang';
 import { ago } from '@/lib/i18n';
 
 const WHO = (p, t) => p?.full_name || p?.email?.split('@')[0] || t('زميل');
 
 const SAYS = {
-  like:     (n, t) => t('{who} أعجب بمنشورك', { who: WHO(n.actor, t) }),
+  like:     (n, t) => (n.others > 1 ? t('{who} و{n} آخرون أعجبوا بمنشورك', { who: WHO(n.actor, t), n: n.others })
+    : n.others ? t('{who} وشخص آخر أعجبا بمنشورك', { who: WHO(n.actor, t) })
+    : t('{who} أعجب بمنشورك', { who: WHO(n.actor, t) })),
   comment:  (n, t) => t('{who} علّق على منشورك', { who: WHO(n.actor, t) }),
   answer:   (n, t) => t('{who} أجاب على سؤالك', { who: WHO(n.actor, t) }),
   accepted: (n, t) => t('{who} قبِل جوابك', { who: WHO(n.actor, t) }),
@@ -42,8 +45,28 @@ const ICON = {
 };
 
 
+// Every like on one post is one line, at the newest one's place.
+function gathered(items) {
+  const posts = new Map();
+  const out = [];
+  for (const n of items) {
+    const had = n.kind === 'like' && n.post ? posts.get(n.post) : null;
+    if (had) {
+      if (n.actor) had.people.add(n.actor.id);
+      had.row.others = Math.max(0, had.people.size - 1);
+      if (!n.seen) had.row.seen = false;
+      continue;
+    }
+    const row = { ...n, others: 0 };
+    if (n.kind === 'like' && n.post) posts.set(n.post, { row, people: new Set([n.actor?.id]) });
+    out.push(row);
+  }
+  return out;
+}
+
 export default function Notifications({ items }) {
   const t = useT();
+  const rows = gathered(items);
   // Opening the screen is the acknowledgement.
   useEffect(() => {
     if (items.some((n) => !n.seen)) {
@@ -60,7 +83,7 @@ export default function Notifications({ items }) {
           <div className="grow">
             <div className="head-t">{t('الإشعارات')}</div>
             <div className="head-s">
-              {items.length ? t('{length} إشعارًا', { length: items.length }) : t('لا جديد')}
+              {rows.length ? t('{length} إشعارًا', { length: rows.length }) : t('لا جديد')}
             </div>
           </div>
           <Link href="/notifications/settings" className="icobtn" aria-label={t('إعدادات الإشعارات')}>
@@ -70,7 +93,8 @@ export default function Notifications({ items }) {
       </header>
 
       <div className="scroll">
-        {items.map((n) => {
+        <PushAsk />
+        {rows.map((n) => {
           const line = (SAYS[n.kind] || (() => t('حدث شيء')))(n, t);
           const inner = (
             <div className="card-row">

@@ -1,20 +1,13 @@
 import { redirect } from 'next/navigation';
 import { currentProfile, isStaff } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { subjectsInProgram, moduleOf } from '@/lib/catalogue';
-import { subjectName } from '@/lib/data-core';
 import { isPro, PRICE_MRU } from '@/lib/pro';
 import { layOut, hhmm, daysLeft } from '@/lib/plan-core';
-import weights from '@/lib/plan-weights.json';
+import { planSubjects } from '@/lib/plan';
 import Offer from './Offer';
 import Planner from './Planner';
 
 export const dynamic = 'force-dynamic';
-
-// How much work each first-semester lecture needs, judged one by one by Claude
-// from its title and text: what makes the program one an AI made.
-const HEAVY = new Set(weights.heavy);
-const LIGHT = new Set(weights.light);
 
 // برنامج المراجعة — MyPromo Pro (design/v2-planner.html). The exams are on
 // 2 February 2027 (owner, 2026-12-03), so the plan is the first semester's
@@ -23,15 +16,7 @@ const LIGHT = new Set(weights.light);
 export default async function PlanPage() {
   const me = await currentProfile();
   if (!me) redirect('/login');
-  const s1 = (await subjectsInProgram(me.promo || 'pcem2'))
-    .filter((m) => /1/.test(String(m.semester || '')));
-  const subjects = (await Promise.all(s1.map(async (m) => {
-    const full = await moduleOf(m.id);
-    const lectures = (full?.chapters || []).flatMap((ch) => ch.lectures || [])
-      .map((l, i) => ({ fid: l.fid, n: l.n ?? i + 1, title: l.title, w: HEAVY.has(l.fid) ? 1 : LIGHT.has(l.fid) ? -1 : 0 }))
-      .filter((l) => l.fid);
-    return { id: m.id, name: subjectName(m.name), lectures };
-  }))).filter((s) => s.lectures.length);
+  const subjects = await planSubjects(me.promo || 'pcem2');
 
   if (!(await isPro(me.id)) && !isStaff(me)) {
     // The first days of a program made for this student: their own subjects,
