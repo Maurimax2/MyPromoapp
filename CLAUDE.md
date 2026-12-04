@@ -1272,3 +1272,53 @@ missing from both sources, and is not faked:
   semester's subjects. Change both for the next session.
 - No reminders yet: a reminder is a timer on the server, and the free plan
   cannot afford one per student.
+
+## Les dents une à une (the dental years)
+
+- **Dental students' verdict on the first teeth (2026-12-04): «put there
+  without reading the material».** Every tooth is sized from **the table
+  under it in the course** («Nomenclature des dents permanentes»: HT, HC,
+  ⊕GØMoD, ⊕GØVoL, at scale 1 in centimetres), `SIZE` in
+  `scripts/carve-dents.mjs`. **The course is not Wheeler**, and once it was
+  assumed to be: its upper central is 9 mm against a 6 mm lateral (Wheeler
+  8.5 and 6.5), its lower lateral 6 against a 5 mm central, its lower first
+  premolar thinner than the second («en série ascendante»). It has no table
+  for 17, 18 and 38; those three are Wheeler's. Never size a tooth from the
+  scan alone, and never from a textbook when the course has a number.
+- **One tooth on screen is the course's size in all three directions**
+  (width, thickness, whole height: the canine is the longest, 27 mm). **In the
+  arches only the crowns are**: the course's root lengths came out through
+  Dental Scope's thin bone, so each tooth keeps the height that was checked
+  to fit (`FIT`). Look at the arch from the front after any change of size:
+  a root through the gum is the first thing a dental student sees.
+- **Each lower tooth sits on its own socket** in Dental Scope's mandible.
+  Laid edge to edge from the midline, they left an empty socket between each
+  pair, which students read as «a missing premolar». The lower canine and
+  lateral incisor are set in (`INSET`, `BEND`), or their roots show through
+  the bone.
+- **Every kind of tooth is its own model**, four times life size
+  (`lib/anatomy/teeth.js`, `scripts/carve-dent-atlas.mjs`, the regional
+  viewer): the Dundee scan turned the way the course's plates draw it —
+  vestibular face to you, crown down for an upper tooth, up for a lower one.
+  Its surface is divided into faces (an incisor, a canine) or cusps (a
+  premolar, a molar) and roots; every relief the course names is a point,
+  placed by a rule in the tooth's own terms (mesial, vestibular, height on the
+  crown). Run `carve-dents.mjs` first: it writes the frames the atlas reads.
+- **The terms are the course's** (Ghorbel, Agtouzi): versants, arête,
+  crêtes et fossettes marginales, sillon de coalescence, sillon d'échappement
+  des aliments, tronc radiculaire. An upper tooth's inner face is palatine.
+- **The collet is not in the scan** (enamel and cementum are one surface): it
+  is the book's crown height, and its description says so.
+- A relief is described once, by its name (`lib/anatomy/notes-teeth.js`),
+  for every tooth that has it; the tooth itself by `notes-body/dents.js`.
+- A model of one structure colours its parts straight away (Model3D).
+- The teeth are kept out of the search index: «Apex» sixteen times would bury
+  the medical answers.
+
+## The anatomy stage is white
+
+- **Owner, 2026-12-04: white for all anatomy, medical students' too.** The
+  dark green stage is gone from every lesson, Le corps entier, the teeth and a
+  study room's model. What sits on the stage turns dark; the dock and the
+  glass panels keep their dark glass. `build-dark-css.mjs` leaves
+  `.m3d-page` and `.rm-stage` alone, so it stays white in dark mode.

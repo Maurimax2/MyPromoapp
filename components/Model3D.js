@@ -393,7 +393,9 @@ export default function Model3D({
         // which is how the squama, the rocher and the mastoïde are told apart
         // on a bone the atlas drew as one piece.
         const bits = m.userData.groups;
-        const split = on && all.current && bits;
+        // A model of one structure — a tooth by itself — has no bones to tell
+        // apart, so its colours go straight to its parts.
+        const split = (on || meshes.length === 1) && all.current && bits;
         const coats = Array.isArray(m.material) ? m.material : [m.material];
         coats.forEach((coat, g) => {
           coat.color.set(split ? bits[g].tint : (all.current || on ? m.userData.tint : m.userData.skin));

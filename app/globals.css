@@ -6852,3 +6852,31 @@ html[dir="rtl"] :is(.pro-receipt .grow b, .px-n b, .px-lab .px-cap b, .px-bar b,
 .pn-save, .pn-del { min-height: 50px; border-radius: 14px; border: 0; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; padding: 0 18px; }
 .pn-save { background: var(--olive); color: #fff; }
 .pn-del { background: var(--wrong-bg); color: var(--wrong); }
+
+/* ============================================================
+   The anatomy stage is white (owner, 2026-12-04: «make also the
+   background white for all anatomy»): every lesson, Le corps
+   entier, the teeth one by one, and the model in a study room.
+   What sits on the stage itself turns dark; the glass panels
+   and the dock over it keep their own dark glass.
+   Written with plain selectors that start with the page's class,
+   so scripts/build-dark-css.mjs leaves them white in dark mode.
+   ============================================================ */
+.m3d-page, .rm-stage {
+  color: #17201A;
+  background: radial-gradient(110% 70% at 50% 38%, #FFFFFF 0%, #F7F8F7 60%, #E9EDEB 100%);
+}
+.m3d-page .m3d-back {
+  background: #FFFFFF; border-color: rgba(23,32,26,.08); color: #17201A; box-shadow: 0 2px 10px rgba(23,32,26,.08);
+}
+.m3d-page .m3d::before, .rm-stage .m3d::before { background: radial-gradient(closest-side, rgba(23,32,26,.14), rgba(23,32,26,0)); }
+.m3d-page .m3d-msg, .rm-stage .m3d-msg { color: #6B746E; }
+.m3d-page .m3d-rule, .rm-stage .m3d-rule { stroke: rgba(23,32,26,.55); }
+.m3d-page .m3d-credit, .rm-stage .m3d-credit, .m3d-page .bd-credit { color: rgba(23,32,26,.5); }
+.m3d-page .bd-tip { color: #5E6862; }
+.rm-stage .m3d-acts .icobtn { background: #FFFFFF; border-color: rgba(23,32,26,.08); color: #17201A; box-shadow: 0 2px 10px rgba(23,32,26,.1); }
+.rm-stage .m3d-acts .icobtn.on { background: #E08A5E; border-color: #E08A5E; color: #17201A; }
+.rm-stage .rm-stage-x { background: rgba(23,32,26,.06); color: #17201A; }
+.m3d-page .bd-regions button:not([data-on="true"]) {
+  background: #FFFFFF; border-color: rgba(23,32,26,.1); color: #17201A; box-shadow: 0 1px 6px rgba(23,32,26,.08);
+}
