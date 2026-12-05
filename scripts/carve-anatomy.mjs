@@ -62,6 +62,8 @@ for (const bundle of BUNDLES) {
   // The Z-Anatomy bundles are cut by scripts/carve-zanatomy.mjs, out of FBX
   // rather than out of this atlas. They name files, not part ids.
   if (bundle.source === 'zanatomy') continue;
+  // The teeth one by one are cut by scripts/carve-dent-atlas.mjs.
+  if (bundle.source === 'dundee') continue;
   if (only && bundle.id !== only) continue;
   const pieces = [];
   let at = 0;

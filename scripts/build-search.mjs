@@ -85,6 +85,9 @@ const add = (name, bundle, kind, at, extra = {}) => {
 for (const b of BUNDLES) {
   const file = `public/anatomy/${b.id}.json`;
   if (!existsSync(file)) continue;
+  // The teeth one by one are the dental years' own: «Apex» or «Cingulum»
+  // sixteen times over would bury the medical answers to a search.
+  if (b.source === 'dundee') continue;
   const meta = JSON.parse(readFileSync(file, 'utf8'));
   const middle = (p) => [0, 1, 2].map((k) => (p.bounds[0][k] + p.bounds[1][k]) / 2);
   const boxOf = new Map(meta.parts.map((p) => [p.id, p]));

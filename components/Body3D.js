@@ -27,6 +27,7 @@
 // muscles thinned so the bone can be read.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Icon from '@/components/Icon';
 import Link from '@/components/Link';
 import { useT } from '@/components/Lang';
@@ -39,6 +40,10 @@ import {
 } from '@/lib/anatomy/body';
 
 import { PARTS } from '@/lib/anatomy/program';
+import { bundleOf } from '@/lib/anatomy/bundles';
+
+// A tooth isolated from the arches opens as its own model, every part named.
+const Model3D = dynamic(() => import('@/components/Model3D'), { ssr: false });
 
 const QUIZ_LENGTH = 10;
 // The three planes, by the axis across them. Their names are anatomy, so French.
@@ -141,6 +146,7 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
   const [plate, setPlate] = useState(null);           // a drawing open full screen
   const [picked, setPicked] = useState(null);         // a mesh id
   const [hidden, setHidden] = useState([]);           // ids taken off one by one
+  const [tooth, setTooth] = useState(null);           // a tooth opened by itself
   const [alone, setAlone] = useState(false);          // only the picked structure
   const [follow, setFollow] = useState(false);        // the picked one drawn above all
   const [reading, setReading] = useState(false);      // its description open
@@ -944,7 +950,7 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
             <button onClick={() => choose(null)} aria-label={t('إغلاق')}><Icon name="x" size={18} /></button>
           </div>
           <div className="bd-acts">
-            <button data-on={alone} onClick={() => setAlone((a) => !a)}>{alone ? t('أظهر الكل') : t('اعزل')}</button>
+            <button data-on={alone} onClick={() => (p.f ? setTooth(p) : setAlone((a) => !a))}>{alone ? t('أظهر الكل') : t('اعزل')}</button>
             <button onClick={() => { setHidden((h) => [...h, p.id]); setPicked(null); setIns(null); }}>{t('أخفِ')}</button>
             {THIN.has(pLayer) && (
               <button data-on={follow} onClick={() => setFollow((f) => !f)}>{t('تتبّع مساره')}</button>
@@ -1099,6 +1105,15 @@ export default function Body3D({ set = 'corps', start = null, quiz: openQuiz = f
       </nav>
       <p className="bd-credit" dir="ltr">{setCredit}{extraCredit}</p>
       </div>
+      {tooth && (
+        <div className="m3d-page bd-tooth">
+          <header className="m3d-top">
+            <button className="m3d-back" onClick={() => setTooth(null)} aria-label={t('إغلاق')}><Icon name="x" size={20} /></button>
+            <div className="grow"><b dir="ltr">{tooth.n}</b><s dir="ltr">{tooth.f}</s></div>
+          </header>
+          <Model3D id={tooth.b} title={tooth.n} mirror={tooth.s === 'r'} credit={bundleOf(tooth.b)?.credit} />
+        </div>
+      )}
     </div>
   );
 }

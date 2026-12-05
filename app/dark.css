@@ -85,15 +85,6 @@
 [data-theme='dark'] .arena .qz-go {
     color: #dee2df
 }
-[data-theme='dark'] :is(.m3d-page, .rm-stage) .m3d-acts .icobtn.on {
-    color: #dee2df
-}
-[data-theme='dark'] :is(.m3d-page, .rm-stage) .m3d-tag.on {
-    color: #dee2df
-}
-[data-theme='dark'] .m3d-page .m3d-acts .icobtn.on {
-    color: #dee2df
-}
 [data-theme='dark'] .usr-wa {
     background: #233a2a;
     color: #c0d9ca

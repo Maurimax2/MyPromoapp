@@ -21,7 +21,8 @@ const near = (v) => Math.round(v * 1e5) / 1e5;
 
 for (const bundle of BUNDLES) {
   const rules = LANDMARKS[bundle.id];
-  if (!rules) continue;
+  // A tooth's reliefs are placed when it is carved (carve-dent-atlas.mjs).
+  if (!rules || bundle.source === 'dundee') continue;
 
   const meta = JSON.parse(readFileSync(`public/anatomy/${bundle.id}.json`, 'utf8'));
   const raw = readFileSync(`public/anatomy/${bundle.id}.bin`);

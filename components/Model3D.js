@@ -57,14 +57,23 @@ export default function Model3D({
   follow = undefined, onPicked = null,
   // A lesson's drawings, opened over the model (lib/anatomy/lessons.js).
   plates = [],
+  // The other side's tooth: the scans are of the left, the right is its mirror.
+  mirror = false,
 }) {
   const t = useT();
+  // One tooth by itself opens as a plate does: every part coloured, named, and
+  // an arrow from each name to its part (a dental student's ask, 2026-12-04).
+  const tooth = /^dent-(sup|inf)-\d$/.test(id);
+  // 11 and 21 are one scan and its mirror: the switch says which side is shown,
+  // so what is mesial on one is on the other side of the screen on the other.
+  const [right, setRight] = useState(mirror);
+  const fdi = tooth ? (() => { const [, a, d] = id.match(/^dent-(sup|inf)-(\d)$/); return a === 'sup' ? [10 + +d, 20 + +d] : [40 + +d, 30 + +d]; })() : null;
   const host = useRef(null);
   const api = useRef(null);           // everything three.js owns
   const [parts, setParts] = useState([]);
   const [picked, setPicked] = useState(null);
   const [listing, setListing] = useState(false);
-  const [plate, setPlate] = useState(false);   // every bone its own colour
+  const [plate, setPlate] = useState(tooth);   // every bone its own colour
   // CONTEXT · FOCUS · ISOLATE. Everything is opaque at every level — nothing
   // is ever ghosted — so moving between them takes structures off the screen
   // rather than making them see-through. An X-ray of twenty overlapping
@@ -92,6 +101,7 @@ export default function Model3D({
   const near = useRef(new Set());
   const level = useRef('context');
   const showing = useRef(false);
+  const naming = useRef(false);       // a tooth's parts, named round it
   const reading = useRef(null);
   const off = useRef(new Set());
   const piece = useRef(null);
@@ -103,6 +113,7 @@ export default function Model3D({
     // …and never while the list is open: the labels floated over its rows and
     // made the one screen that is pure text unreadable.
     showing.current = pins && !listing && !open;
+    naming.current = tooth && !pins && !listing && !open;
     off.current = new Set(gone);
     piece.current = sub;
     reading.current = pin;
@@ -284,7 +295,83 @@ export default function Model3D({
       }
     };
 
+    // ---- a tooth's parts, each with its name and an arrow
+    // A part is a patch of surface, so its arrow lands wherever that patch can
+    // be seen from here. That is worked out when the model comes to rest; while
+    // it turns, each arrow stays on its spot until the spot faces away.
+    const legend = [];
+    let names = [], arrows = [], resting = 0;
+    const stood = new THREE.Vector3(1e9, 0, 0);
+    const facingUs = (s) => away.copy(s.at).sub(camera.position).normalize().dot(s.out) < -0.12;
+    const settle = () => {
+      const ray = new THREE.Vector3(), mean = new THREE.Vector3();
+      group.updateMatrixWorld(true);
+      for (const part of legend) {
+        const seen = part.spots.filter(facingUs);
+        mean.set(0, 0, 0);
+        seen.forEach((s) => mean.add(s.at));
+        mean.divideScalar(seen.length || 1);
+        seen.sort((a, b) => a.at.distanceToSquared(mean) - b.at.distanceToSquared(mean));
+        part.now = seen.slice(0, 6).find((s) => {
+          ray.copy(s.at).sub(camera.position);
+          const far = ray.length();
+          raycaster.set(camera.position, ray.normalize());
+          const hit = raycaster.intersectObjects(meshes, false)[0];
+          return !hit || hit.distance > far - 0.0015;
+        }) || null;
+      }
+    };
+    // Names down both sides, shared out evenly, each level with its part.
+    const columns = (list, tagOf, lineOf) => {
+      const w = el.clientWidth, h = el.clientHeight;
+      const side = Math.min(150, Math.max(92, w * 0.27));
+      const byX = [...list].sort((a, b) => a.x - b.x);
+      const half = Math.ceil(byX.length / 2);
+      [byX.slice(0, half), byX.slice(half)].forEach((col, right) => {
+        col.sort((a, b) => a.y - b.y);
+        const floor = h - RESERVE - 10;
+        const pitch = Math.min(50, (floor - 24) / Math.max(1, col.length));
+        let y = 24;
+        for (const s of col) { s.ly = Math.max(s.y, y); y = s.ly + pitch; }
+        let cap = floor;
+        for (let k = col.length - 1; k >= 0; k--) { col[k].ly = Math.min(col[k].ly, cap); cap = col[k].ly - pitch; }
+        for (const s of col) {
+          const tag = tagOf(s.i), line = lineOf(s.i);
+          tag.hidden = false;
+          tag.dataset.at = right ? 'right' : 'left';
+          tag.style.width = `${side}px`;
+          tag.style.transform = `translate(${right ? w - 6 - side : 6}px, ${s.ly}px) translateY(-50%)`;
+          line.setAttribute('x1', right ? w - 6 - side : 6 + side); line.setAttribute('y1', s.ly);
+          line.setAttribute('x2', s.x); line.setAttribute('y2', s.y);
+        }
+      });
+    };
+    const moveNames = () => {
+      if (!legend.length) return;
+      if (names.length !== legend.length) {
+        names = [...el.parentElement.querySelectorAll('.m3d-leg')];
+        arrows = [...el.parentElement.querySelectorAll('.m3d-arrow')];
+        if (names.length !== legend.length || arrows.length !== legend.length) { names = []; return; }
+        settle(); stood.copy(camera.position);
+      }
+      if (stood.distanceToSquared(camera.position) > 1e-9) {
+        stood.copy(camera.position);
+        clearTimeout(resting);
+        resting = setTimeout(() => { if (!dead) { settle(); moveNames(); } }, 130);
+      }
+      const w = el.clientWidth, h = el.clientHeight, shown = [];
+      legend.forEach((part, i) => {
+        names[i].hidden = true;
+        ['x1', 'y1', 'x2', 'y2'].forEach((k) => arrows[i].setAttribute(k, -99));
+        if (!naming.current || !part.now || !facingUs(part.now)) return;
+        flat.copy(part.now.at).project(camera);
+        shown.push({ i, x: (flat.x * 0.5 + 0.5) * w, y: (-flat.y * 0.5 + 0.5) * h });
+      });
+      columns(shown, (i) => names[i], (i) => arrows[i]);
+    };
+
     const movePins = () => {
+      moveNames();
       if (!marks.length) return;
       if (dots.length !== marks.length) {
         const host = el.parentElement;
@@ -335,6 +422,12 @@ export default function Model3D({
         dots[s.i].hidden = false;
         dots[s.i].style.transform =
           `translate(-50%, -50%) translate(${s.x}px, ${s.y}px)`;
+      }
+
+      // On a tooth, asking for the reliefs names every one that faces you.
+      if (tooth && reading.current == null) {
+        columns(seen, (i) => tags[i], (i) => rules[i]);
+        return;
       }
 
       const read = seen.filter((s) => s.i === reading.current);
@@ -393,7 +486,9 @@ export default function Model3D({
         // which is how the squama, the rocher and the mastoïde are told apart
         // on a bone the atlas drew as one piece.
         const bits = m.userData.groups;
-        const split = on && all.current && bits;
+        // A model of one structure — a tooth by itself — has no bones to tell
+        // apart, so its colours go straight to its parts.
+        const split = (on || meshes.length === 1) && all.current && bits;
         const coats = Array.isArray(m.material) ? m.material : [m.material];
         coats.forEach((coat, g) => {
           coat.color.set(split ? bits[g].tint : (all.current || on ? m.userData.tint : m.userData.skin));
@@ -489,7 +584,10 @@ export default function Model3D({
       const free = Math.max(h - RESERVE, h * 0.55);
       const up = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
       const across = up * camera.aspect;
-      const d = Math.max(wide / across, (tall * h) / (up * free)) * MARGIN;
+      // A tooth leaves room on both sides for the names of its parts.
+      const w = Math.max(el.clientWidth, 1);
+      const room = tooth ? w / Math.max(w * 0.36, w - 320) : 1;
+      const d = Math.max((wide * room) / across, (tall * h) / (up * free)) * MARGIN;
       drop = -((h - free) / 2) * ((2 * d * up) / h);
       return d;
     };
@@ -680,6 +778,24 @@ export default function Model3D({
             });
           }
         }
+        if (tooth && meshes[0]?.userData.groups) {
+          const { position: P, normal: N } = meshes[0].geometry.attributes, ix = meshes[0].geometry.index;
+          for (const g of meshes[0].userData.groups) {
+            const spots = [], n = Math.min(90, g.count / 3);
+            for (let k = 0; k < n; k++) {
+              const v = ix.getX(g.start + 3 * Math.floor((k + 0.5) * (g.count / 3 / n)));
+              spots.push({
+                at: new THREE.Vector3().fromBufferAttribute(P, v).sub(mid),
+                out: new THREE.Vector3().fromBufferAttribute(N, v).normalize(),
+              });
+            }
+            legend.push({ name: g.name, spots, now: null });
+          }
+        }
+        if (right) {
+          group.scale.x = -1;
+          for (const s of [...marks, ...legend.flatMap((q) => q.spots)]) { s.at.x *= -1; s.out.x *= -1; }
+        }
         // The bone a point sits on travels with it: arriving at a landmark
         // holds that bone, which is what narrows the dots to it.
         setPoints(marks.map((m, i) => ({
@@ -710,7 +826,7 @@ export default function Model3D({
     renderer.domElement.addEventListener('pointerup', end);
 
     return () => {
-      dead = true; live = false;
+      dead = true; live = false; clearTimeout(resting);
       watcher.disconnect();
       renderer.domElement.removeEventListener('pointerdown', start);
       renderer.domElement.removeEventListener('pointerup', end);
@@ -728,7 +844,7 @@ export default function Model3D({
     // same list on every render would otherwise tear the scene down and
     // reload thirty megabytes of geometry to draw exactly what was already
     // on the screen.
-  }, [id, lead, JSON.stringify(layers), JSON.stringify(frame), JSON.stringify(takes)]);
+  }, [id, right, lead, JSON.stringify(layers), JSON.stringify(frame), JSON.stringify(takes)]);
 
   // What FOCUS keeps on screen: the group the picked structure is taught in —
   // « les muscles sous-hyoïdiens » is how the question is asked, and the
@@ -788,11 +904,30 @@ export default function Model3D({
   return (
     <div className="m3d">
       <div className="m3d-stage" ref={host} />
+      {fdi && (
+        <div className="m3d-side" dir="ltr" role="group">
+          {[true, false].map((r, k) => (
+            <button key={k} type="button" className={right === r ? 'on' : ''} onClick={() => setRight(r)}>
+              <b>{fdi[k]}</b><small>{r ? 'droite' : 'gauche'}</small>
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Positioned from the render loop, not from React: these move with
           every frame of a drag and re-rendering thirty nodes at sixty hertz
           is how a phone starts dropping frames. */}
       <svg className="m3d-lines" aria-hidden="true">
+        {tooth && (
+          <defs>
+            <marker id="m3d-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0 0.5 8 4 0 7.5z" />
+            </marker>
+          </defs>
+        )}
+        {tooth && (parts[0]?.groups || []).map((g) => (
+          <line key={g.name} className="m3d-arrow" markerEnd="url(#m3d-tip)" x1="-99" y1="-99" x2="-99" y2="-99" />
+        ))}
         {points.map((q) => (
           <line key={q.i} className="m3d-rule" x1="-99" y1="-99" x2="-99" y2="-99" />
         ))}
@@ -815,6 +950,14 @@ export default function Model3D({
           dir="auto"
         >
           {q.name}
+        </button>
+      ))}
+
+      {tooth && (parts[0]?.groups || []).map((g) => (
+        <button key={g.name} className={`m3d-leg${sub === g.name ? ' on' : ''}`} hidden dir="ltr"
+          style={{ '--part': g.tint }}
+          onClick={() => { setPicked(parts[0].id); setSub(g.name); }}>
+          {g.name}
         </button>
       ))}
 

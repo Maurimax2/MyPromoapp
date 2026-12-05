@@ -169,23 +169,163 @@ function areaOf({ positions: p, indices: ix }) {
 const credits = new Set();
 const fits = [];
 const kept = [];
-// Millimetres. Two people's teeth in one jaw: these roots came out through the
-// gum at their tip, so the tip is bent back towards the tongue; and the upper
-// central incisors stood apart, so each is moved to the midline.
-const BEND = { sup2: 1.3, inf3: 1.2 };
-const CLOSE = { sup1: 0.3 };
-function settle(mesh, arch, d) {
-  const bend = (BEND[arch + d] || 0) / 1000, shift = (CLOSE[arch + d] || 0) / 1000;
-  if (!bend && !shift) return mesh;
-  const p = mesh.positions, [lo, hi] = boxOf(p), c = centroid(p);
-  const len = Math.hypot(c[0], c[2] + 0.01), back = [-c[0] / len, -(c[2] + 0.01) / len];
-  for (let i = 0; i < p.length; i += 3) {
-    const root = Math.max(0, ((arch === 'sup' ? p[i + 1] - lo[1] : hi[1] - p[i + 1]) / (hi[1] - lo[1]) - 0.45) / 0.55);
-    p[i] += back[0] * bend * root * root - shift;
-    p[i + 2] += back[1] * bend * root * root;
+// The size of each tooth, from the course: the table under every tooth in
+// «Nomenclature des dents permanentes» (PCED2, Anatomie dentaire), read at
+// scale 1 in centimetres and written here in millimetres —
+//   md   ⊕GØMoD, the crown's greatest width mesio-distal
+//   vl   ⊕GØVoL, its greatest width vestibulo-lingual
+//   ht   HT, the whole tooth's height
+//   hc   HC, the crown's height (the vestibular one where V and L differ)
+// The course has no table for 17, 18 and 38; those three are Wheeler's.
+// These are not Wheeler's elsewhere: the course's upper central is 9 mm
+// against a 6 mm lateral, and its lower first premolar is thinner than the
+// second («en série ascendante»). Dental Scope's teeth are all about one
+// size, so each scan is sized from this, in all three directions, and the
+// arch is laid out again, tooth against tooth.
+const SIZE = {
+  sup: {
+    1: { md: 9, vl: 7.4, ht: 23, hc: 11 }, 2: { md: 6, vl: 6, ht: 22, hc: 9 },
+    3: { md: 8, vl: 8, ht: 27, hc: 10 }, 4: { md: 7, vl: 10, ht: 23, hc: 9 },
+    5: { md: 7, vl: 10, ht: 22, hc: 8 }, 6: { md: 10.4, vl: 12, ht: 24, hc: 8 },
+    7: { md: 9, vl: 11, ht: 20, hc: 7 }, 8: { md: 8.5, vl: 10, ht: 17, hc: 6.5 },
+  },
+  inf: {
+    1: { md: 5, vl: 6, ht: 21, hc: 9 }, 2: { md: 6, vl: 6.5, ht: 22, hc: 10 },
+    3: { md: 7.4, vl: 8, ht: 27, hc: 11 }, 4: { md: 7, vl: 8.4, ht: 22, hc: 8 },
+    5: { md: 7, vl: 9.4, ht: 23, hc: 8 }, 6: { md: 11.4, vl: 11, ht: 25.4, hc: 9.4 },
+    7: { md: 11, vl: 10.4, ht: 21.4, hc: 9.4 }, 8: { md: 10, vl: 9.5, ht: 18, hc: 7 },
+  },
+};
+const WIDTH = Object.fromEntries(Object.entries(SIZE).map(([a, t]) => [a, Object.fromEntries(Object.entries(t).map(([d, z]) => [d, z.md]))]));
+// The widths the arch was first sized from (Wheeler's), kept only to give
+// each tooth the height that was checked to sit inside Dental Scope's bone.
+const FIT = {
+  sup: { 1: 8.5, 2: 6.5, 3: 7.5, 4: 7, 5: 6.5, 6: 10, 7: 9, 8: 8.5 },
+  inf: { 1: 5, 2: 5.5, 3: 7, 4: 7, 5: 7, 6: 11, 7: 10.5, 8: 10 },
+};
+// Millimetres between two crowns: teeth touch at a point, not along a face.
+const GAP = 0.05;
+// Roots that came out through the gum at their tip: the tip is bent back
+// towards the tongue, the way a lateral incisor's root does curve.
+const BEND = { sup2: 1.3, sup3: 1.4, inf2: -1.5, inf3: -2 };
+// A whole tooth moved inward, in millimetres: the lower canine on its socket
+// stood proud of the mandible and its root showed through the bone.
+const INSET = { inf2: -0.8, inf3: -1.5 };
+
+const crownOf = (p, upper) => {
+  const [lo, hi] = boxOf(p);
+  const cut = upper ? lo[1] + (hi[1] - lo[1]) * 0.4 : hi[1] - (hi[1] - lo[1]) * 0.4;
+  const keep = [];
+  for (let i = 0; i < p.length; i += 3) if (upper ? p[i + 1] < cut : p[i + 1] > cut) keep.push(p[i], p[i + 1], p[i + 2]);
+  return Float32Array.from(keep);
+};
+const widthAlong = (p, t) => {
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < p.length; i += 3) { const s = p[i] * t[0] + p[i + 2] * t[1]; lo = Math.min(lo, s); hi = Math.max(hi, s); }
+  return hi - lo;
+};
+
+/**
+ * Lays an arch out again: every left tooth sized from WIDTH, set along the
+ * curve Dental Scope's crowns follow, each touching the next; the right side
+ * the exact mirror of the left.
+ */
+const SCALE = {};
+const FRAMES = {};
+function arrange(items, upper) {
+  const q = upper ? 2 : 3, arch = upper ? 'sup' : 'inf';
+  const left = new Map(items.filter((it) => Math.floor(it.f / 10) === q).map((it) => [it.f % 10, it]));
+  const right = new Map(items.filter((it) => Math.floor(it.f / 10) === (upper ? 1 : 4)).map((it) => [it.f % 10, it]));
+  // The midline, and the curve through the crowns from it.
+  const mid = [...left.keys()].reduce((n, d) => n + (centroid(left.get(d).scope.positions)[0] + centroid(right.get(d).scope.positions)[0]) / 2, 0) / left.size;
+  const c1 = centroid(crownOf(left.get(1).scope.positions, upper));
+  const knots = [[mid, c1[1], c1[2] + 0.0012]];
+  for (let d = 1; d <= 8; d++) knots.push(centroid(crownOf(left.get(d).scope.positions, upper)));
+  const arc = [0];
+  for (let i = 1; i < knots.length; i++) arc.push(arc[i - 1] + Math.hypot(knots[i][0] - knots[i - 1][0], knots[i][2] - knots[i - 1][2]));
+  const at = (s) => {
+    let i = 1;
+    while (i < arc.length - 1 && arc[i] < s) i++;
+    const f = (s - arc[i - 1]) / (arc[i] - arc[i - 1]);
+    const p = [0, 1, 2].map((k) => knots[i - 1][k] + f * (knots[i][k] - knots[i - 1][k]));
+    return { p };
+  };
+  // The way the arch runs at a point: measured across a few millimetres, so
+  // it turns smoothly instead of at every crown.
+  const along = (s) => {
+    const a = at(Math.max(0, s - 0.004)).p, b = at(Math.min(arc[arc.length - 1], s + 0.004)).p;
+    const t = [b[0] - a[0], b[2] - a[2]], n = Math.hypot(...t);
+    return { ...at(s), t: [t[0] / n, t[1] / n] };
+  };
+  // How much bigger than the book this jaw is: its crowns' own widths, summed.
+  let scope = 0, book = 0;
+  for (let d = 1; d <= 8; d++) {
+    scope += widthAlong(crownOf(left.get(d).scope.positions, upper), along(arc[d]).t);
+    book += WIDTH[arch][d] + GAP;
   }
-  return mesh;
+  // Dental Scope's lower teeth are a fifth wider than its upper ones, against
+  // the book; taken at the upper's scale, they left empty sockets all along
+  // the gum. So the lower arch meets the two halfway: inside each arch the
+  // teeth keep the book's proportions exactly.
+  const k = upper ? (SCALE.k = scope / book) : Math.sqrt(SCALE.k * scope / book);
+  console.log(`  ${arch}: sockets ${(arc[8] * 1000).toFixed(1)} mm along, crowns ${(k * book * 1000 - WIDTH[arch][8] * k * 500).toFixed(1)} mm`);
+  console.log(`  ${arch}: the jaw is ${(k * 1000).toFixed(2)} × the book's size (its own crowns: ${(scope / book * 1000).toFixed(2)})`);
+  let s = 0;
+  for (let d = 1; d <= 8; d++) {
+    const it = left.get(d), p = it.positions;
+    const want = WIDTH[arch][d] * k;
+    // An upper tooth is laid against its neighbour from the midline. A lower
+    // one sits on its own socket: Dental Scope's mandible spaces its sockets
+    // along a longer curve than the crowns cover side by side, and laid
+    // edge to edge the lower teeth left an empty socket between each pair —
+    // read by the dental students as a missing premolar.
+    const from = along(arc[d]), to = upper ? along(s + want / 2) : from;
+    const c = centroid(crownOf(p, upper));
+    // The crown sized on its own two directions: along the arch from its
+    // width, across it from its thickness. Its height is what fits the
+    // bone (FIT): Dental Scope's jaws are thinner than a real one, and the
+    // course's full root lengths came out through the bone at the canines
+    // and the lower incisors. The single-tooth atlas, where the
+    // whole tooth is seen, has the course's heights (carve-dent-atlas.mjs).
+    const sz = SIZE[arch][d], cr = crownOf(p, upper), nIn = [-from.t[1], from.t[0]];
+    const fx = want / widthAlong(cr, from.t);
+    const fz = sz.vl * k / widthAlong(cr, nIn);
+    const fy = FIT[arch][d] * k / widthAlong(cr, from.t);
+    const turn = Math.atan2(to.t[1], to.t[0]) - Math.atan2(from.t[1], from.t[0]);
+    const cs = Math.cos(turn), sn = Math.sin(turn);
+    const bend = (BEND[arch + d] || 0) / 1000;
+    const inset = (INSET[arch + d] || 0) / 1000;
+    const [lo, hi] = boxOf(p);
+    for (let i = 0; i < p.length; i += 3) {
+      const dx = p[i] - c[0], dz = p[i + 2] - c[2];
+      const a = (dx * from.t[0] + dz * from.t[1]) * fx, b = (dx * nIn[0] + dz * nIn[1]) * fz;
+      let x = a * from.t[0] + b * nIn[0], y = (p[i + 1] - c[1]) * fy, z = a * from.t[1] + b * nIn[1];
+      // Turned with the curve: x along it, z across it (a rotation about y in xz).
+      [x, z] = [x * cs - z * sn, x * sn + z * cs];
+      // The root's tip bent towards the inside of the arch.
+      const root = Math.max(0, ((upper ? p[i + 1] - lo[1] : hi[1] - p[i + 1]) / (hi[1] - lo[1]) - 0.45) / 0.55);
+      const inward = [-to.t[1], to.t[0]];
+      p[i] = to.p[0] + x + inward[0] * (bend * root * root + inset);
+      p[i + 1] = c[1] + (to.p[1] - from.p[1]) + y;
+      p[i + 2] = to.p[2] + z + inward[1] * (bend * root * root + inset);
+    }
+    s += want + GAP * k;
+    // How this tooth stands, for the single-tooth atlas (carve-dent-atlas.mjs):
+    // the turn from the scan's own axes into the mouth, and which way is
+    // mesial and which vestibular once there.
+    const R = pairs.get(DUNDEE_FILE[arch][d]).T.R;
+    const Y = [[cs, 0, -sn], [0, 1, 0], [sn, 0, cs]];
+    FRAMES[`${arch}${d}`] = {
+      R: Y.map((row) => [0, 1, 2].map((c) => row[0] * R[0][c] + row[1] * R[1][c] + row[2] * R[2][c])),
+      mesial: [-to.t[0], 0, -to.t[1]], vestibular: [-to.t[1], 0, to.t[0]],
+      occlusal: [0, upper ? -1 : 1, 0], width: WIDTH[arch][d], size: SIZE[arch][d],
+    };
+    const r = right.get(d);
+    r.positions = p.map((x, i) => (i % 3 ? x : 2 * mid - x));
+    r.indices = flipWinding(it.indices);
+  }
 }
+
 /** The Dundee scan for this tooth, fitted onto Dental Scope's (`target`, metres). */
 function scanned(fdi, target) {
   const q = Math.floor(fdi / 10), d = fdi % 10;
@@ -202,17 +342,15 @@ function scanned(fdi, target) {
     const other = geometryOf(found.find((o) => o.name === `tooth-${twin}`), q > 2);
     const left = right ? other : target;
     const fit = fitTooth(scan.positions, left.positions, { upper: q < 3, scale: areaOf(left) / areaOf(scan) });
-    const x0 = centroid(target.positions)[0] + centroid(other.positions)[0];
-    pairs.set(name, { fit, x0 });
+    pairs.set(name, fit);
   }
-  const { fit, x0 } = pairs.get(name);
+  const fit = pairs.get(name);
   fits.push({ fdi, err: fit.err });
   console.log(`  ${fdi}  ${name.padEnd(28)} ${right ? 'mirrored' : 'as is   '}  turned ${fit.turn.toFixed(0).padStart(3)}°  fit ${(fit.err * 1000).toFixed(2)} mm`);
   if (fit.err > MAX_FIT) { kept.push(`${fdi} (${(fit.err * 1000).toFixed(1)} mm)`); return target; }
   if (scan.credit) credits.add(scan.credit);
-  const placed = settle(place(scan, fit), q < 3 ? 'sup' : 'inf', d);
-  if (!right) return placed;
-  return { positions: placed.positions.map((x, i) => (i % 3 ? x : x0 - x)), indices: flipWinding(placed.indices) };
+  // The right side is made again from the left once the arch is laid out.
+  return place(scan, fit);
 }
 
 const systems = new Map(ORDER.map((s) => [s, []]));
@@ -225,14 +363,18 @@ for (const o of found) {
   const note = NOTES[what.b] || null;
   if (!note) missing.push(what.b);
   let geometry = geometryOf(o, what.lower);
+  const scope = geometry;
   if (t && DUNDEE) geometry = scanned(Number(t[1]), geometry);
-  systems.get(what.system).push({ ...what, note, ...geometry });
+  systems.get(what.system).push({ ...what, note, ...geometry, scope });
 }
 if (DUNDEE) {
   const errs = fits.map((f) => f.err);
   console.log(`Dundee: ${fits.length - kept.length} of ${fits.length} teeth from the scans, mean fit ${(errs.reduce((a, b) => a + b, 0) / errs.length * 1000).toFixed(2)} mm`);
   if (kept.length) console.log(`  kept Dental Scope's for ${kept.join(', ')}`);
 }
+if (DUNDEE) for (const system of ['dents-sup', 'dents-inf']) arrange(systems.get(system), system === 'dents-sup');
+if (DUNDEE) writeFileSync(join(ROOT, 'scripts/data/dents-frames.json'), `${JSON.stringify(FRAMES, null, 1)}
+`);
 if (missing.length && !DRAFT) {
   throw new Error(`no description for ${[...new Set(missing)].join(', ')} — write them in lib/anatomy/notes-body/dents.js (or carve with --draft to look only)`);
 }
