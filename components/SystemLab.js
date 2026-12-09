@@ -347,7 +347,7 @@ export default function SystemLab({ system, title, back, credit }) {
                   <span>{M.slider.to}</span>
                 </label>
               )}
-              <small className="hl-src" dir="ltr">{SOURCE}, p. {step.p}</small>
+              <small className="hl-src" dir="ltr">{step.src || SOURCE}, p. {step.p}</small>
             </div>
             <div className="hl-steps" dir="ltr">
               {M.steps.map((_, k) => <button key={k} data-on={k === mech.step} data-done={k < mech.step} onClick={() => stepTo(k)} aria-label={t('الخطوة {n}', { n: k + 1 })} />)}
