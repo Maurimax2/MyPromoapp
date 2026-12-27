@@ -5886,6 +5886,17 @@ button, .nav, .head-t, .head-s { -webkit-user-select: none; user-select: none; }
 .ho-ana nav a { display: flex; align-items: center; min-height: 44px; padding: 0 3px; }
 .ho-ana nav span { padding: 0 11px; border-radius: 999px; background: rgba(255, 255, 255, .15); font-size: 12.5px; font-weight: 600; line-height: 28px; white-space: nowrap; }
 .ho-ana:has(.ho-ana-all:active) .ho-play { transform: scale(.97); }
+/* Two subjects of the same weight: two doors of the same size. */
+.ho-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
+.ho-two h2 { grid-column: 1 / -1; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.ho-two a { position: relative; height: 252px; border-radius: 22px; overflow: hidden; color: #fff; background: radial-gradient(100% 70% at 55% 32%, #3E6356 0%, #17271F 60%, #0B100E 100%); }
+.ho-two img { position: absolute; left: 50%; top: 12px; height: 206px; max-width: none; transform: translateX(-46%); }
+.ho-two [data-img="neuro"] img { top: 24px; height: auto; width: 152px; transform: translateX(-50%); }
+.ho-two a::after { content: ""; position: absolute; inset: auto 0 0; height: 150px; background: linear-gradient(rgba(11, 16, 14, 0), rgba(11, 16, 14, .95) 62%); }
+.ho-two b { position: absolute; left: 14px; bottom: 66px; z-index: 1; font-size: 17px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+.ho-two .ho-play { left: 12px; right: 12px; bottom: 12px; justify-content: center; }
+.ho-two a:active { transform: scale(.985); }
+@media (max-width: 350px) { .ho-two b { left: 12px; font-size: 13.5px; } .ho-two .ho-play { padding: 0 6px; font-size: 14px; } .ho-two [data-img="neuro"] img { width: 124px; } }
 
 .ho-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 96px; margin-top: 10px; padding: 12px 16px; border-radius: 18px; overflow: hidden; text-align: left; isolation: isolate; }
 .ho-card b { font-size: 16px; font-weight: 700; line-height: 1.3; } .ho-card s { text-decoration: none; font-size: 12.5px; color: var(--ink-2); }

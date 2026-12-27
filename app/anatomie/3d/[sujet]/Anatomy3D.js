@@ -14,8 +14,9 @@ import { setTheme, themeNow } from '@/components/ThemeToggle';
 
 const dayKey = () => new Date().toISOString().slice(0, 10);
 
-export default function Anatomy3D({ id, title, me, pro, gives }) {
+export default function Anatomy3D({ first, all, me, pro, gives }) {
   const [ready, setReady] = useState(false);
+  const [{ id, title }, setSubject] = useState(first);
   const goBack = useBack('/feed');
   const back = useRef(goBack);
   back.current = goBack;
@@ -31,6 +32,15 @@ export default function Anatomy3D({ id, title, me, pro, gives }) {
       gives,
       get theme() { return themeNow(); },
       back: () => back.current(),
+      // The year's subjects, for the switch at the top. Changing asks the server
+      // for nothing, and the way back still leads out of the 3D.
+      subjects: all,
+      go: (to) => {
+        const s = all.find((x) => x.id === to);
+        if (!s) return;
+        window.history.replaceState(null, '', `/anatomie/3d/${s.id}`);
+        setSubject(s);
+      },
       // In the phone's browser, like every «اشترك».
       subscribe: () => {
         const a = document.createElement('a');
@@ -57,7 +67,7 @@ export default function Anatomy3D({ id, title, me, pro, gives }) {
     };
     setReady(true);
     return () => { watch.current?.disconnect(); delete window.MyPromoTrain; };
-  }, [me, pro, gives]);
+  }, [me, pro, gives, all]);
 
   // Dark or light chosen inside the subject is chosen for the whole app.
   const follow = (e) => {
@@ -72,7 +82,7 @@ export default function Anatomy3D({ id, title, me, pro, gives }) {
 
   return (
     <div className="a3-page">
-      {ready && <iframe src={`/anatomie3d/${id}/index.html`} title={`${title} en 3D`} onLoad={follow} allow="fullscreen" />}
+      {ready && <iframe key={id} src={`/anatomie3d/${id}/index.html`} title={`${title} en 3D`} onLoad={follow} allow="fullscreen" />}
     </div>
   );
 }

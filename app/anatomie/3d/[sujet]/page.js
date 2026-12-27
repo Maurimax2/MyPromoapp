@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import { currentProfile } from '@/lib/supabase/server';
 import { isPro } from '@/lib/pro';
-import { SUBJECTS_3D, proGives } from '@/lib/anatomy/subjects3d';
+import { SUBJECTS_3D, proGives, subjects3D } from '@/lib/anatomy/subjects3d';
 import Anatomy3D from './Anatomy3D';
 
 // One subject of the 3D anatomy: free to turn and dissect, its training free
@@ -15,5 +15,8 @@ export default async function Subject3DPage({ params }) {
   const subject = Object.hasOwn(SUBJECTS_3D, sujet) ? SUBJECTS_3D[sujet] : null;
   if (!subject) notFound();
   const pro = ['owner', 'admin', 'editor'].includes(me.role) || await isPro(me.id);
-  return <Anatomy3D id={subject.id} title={subject.title} me={me.id} pro={pro} gives={proGives(me.promo)} />;
+  // The year's other subject is one tap away, at the top of this one.
+  const mine = subjects3D(me.promo);
+  const all = mine.length > 1 && mine.includes(subject) ? mine.map((s) => ({ id: s.id, title: s.title })) : [];
+  return <Anatomy3D key={subject.id} first={subject} all={all} me={me.id} pro={pro} gives={proGives(me.promo)} />;
 }

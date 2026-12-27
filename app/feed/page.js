@@ -273,8 +273,7 @@ export default async function Feed({ searchParams }) {
     && String(m.semester || '').toUpperCase().replace(/^S?/, 'S') === 'S1') : null;
   const ana = subjects3D(profile.promo);
   const features = ana.length ? {
-    ana: ana.map((s) => ({ href: `/anatomie/3d/${s.id}`, name: s.name })),
-    img: ana[0].img,
+    ana: ana.map((s) => ({ href: `/anatomie/3d/${s.id}`, name: s.name, img: s.img })),
     lab: histo ? `/archive/${histo.id}?tab=lab` : null,
     dents: profile.promo === 'pced2' ? '/anatomie/pced2/s1/dents' : null,
   } : null;

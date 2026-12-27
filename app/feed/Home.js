@@ -199,9 +199,21 @@ export default function Home({ me, posts, subjects, mySubjects = [],
             )}
           </div>
 
-          {features && (
-            <section className="ho-ana" dir="ltr" data-img={features.img}>
-              <img src={`/home/${features.img}.webp`} alt="" />
+          {features?.ana.length > 1 && (
+            <section className="ho-two" dir="ltr">
+              <h2>Anatomie 3D</h2>
+              {features.ana.map((s) => (
+                <Link key={s.href} href={s.href} data-img={s.img}>
+                  <img src={`/home/${s.img}.webp`} alt="" />
+                  <b>{s.name}</b>
+                  <span className="ho-play" aria-hidden="true"><Icon name="play" size={15} />Explorer</span>
+                </Link>
+              ))}
+            </section>
+          )}
+          {features?.ana.length === 1 && (
+            <section className="ho-ana" dir="ltr" data-img={features.ana[0].img}>
+              <img src={`/home/${features.ana[0].img}.webp`} alt="" />
               <Link href={features.ana[0].href} className="ho-ana-all" aria-label="Anatomie 3D" />
               <h2>Anatomie<br />3D</h2>
               <p>Tourne, ouvre,<br />dissèque.</p>

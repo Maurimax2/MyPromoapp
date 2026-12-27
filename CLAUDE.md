@@ -662,6 +662,9 @@ missing from both sources, and is not faked:
 - **Who sees what on الرئيسية** (owner; `lib/anatomy/subjects3d.js`): first years
   the limbs and the histology lab; PCEM2 the head and neck, the neuroanatomy and
   the lab; PCED2 the head and neck and the teeth, no histology; nobody else.
+- **PCEM2's two 3D subjects weigh the same** (owner, 2026-12-27): two equal cards
+  on الرئيسية, and a «Tête et cou | Neuroanatomie» switch at the top of the 3D
+  (`subjects`/`go` in `MyPromoTrain`). Never one of them as a small chip.
 - **The 3D subjects are pages of their own** in `public/anatomie3d/<id>/`, framed
   by `app/anatomie/3d/[sujet]`, which hands them `window.MyPromoTrain` (theme,
   back, Pro, price, subscribe, load, save). The 3D is free; the training is 10
