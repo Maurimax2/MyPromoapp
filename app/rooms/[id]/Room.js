@@ -548,7 +548,7 @@ export default function Room({ room, subject, people, here, first, regions, subj
             <span className="rm-ring">
               <svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true">
                 <circle cx="56" cy="56" r="48" fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="8" />
-                <circle cx="56" cy="56" r="48" fill="none" stroke={clock?.working === false ? '#E08A5E' : '#9FD0B0'}
+                <circle cx="56" cy="56" r="48" fill="none" stroke={clock?.working === false ? '#8FB4E0' : '#9FD0B0'}
                   strokeWidth="8" strokeLinecap="round" strokeDasharray={RING}
                   strokeDashoffset={RING * (1 - (clock?.part ?? 0))} />
               </svg>

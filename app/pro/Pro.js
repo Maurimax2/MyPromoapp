@@ -6,10 +6,10 @@
 
 import BackButton from '@/components/BackButton';
 import { useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useSureRefresh } from '@/lib/useSureRefresh';
 import Icon from '@/components/Icon';
 import { useT } from '@/components/Lang';
-import { daysWord } from '@/lib/i18n';
+import { daysWord, monthsWord } from '@/lib/i18n';
 import { payPhone, spacedPhone } from '@/lib/payPhone';
 import { Why, Bento, Compare } from './Sell';
 
@@ -20,13 +20,43 @@ const APPS = [
   { id: 'sedad', name: 'Sedad' },
 ];
 
+/** One month, three or five: what each costs, until when, and what is saved on buying the months one by one. */
+function Plans({ plans, months, pick, from }) {
+  const t = useT();
+  const one = plans[0].price;
+  const best = plans[plans.length - 1].months;
+  const until = (n) => { const d = from ? new Date(from) : new Date(); d.setMonth(d.getMonth() + n); return dayOf(d, t.lang); };
+  return (
+    <div className="px-plans" role="radiogroup" aria-label={t('مدة الاشتراك')}>
+      {plans.map((p) => {
+        const saved = one * p.months - p.price;
+        return (
+          <button key={p.months} type="button" role="radio" aria-checked={p.months === months} className={`px-plan${p.months === months ? ' on' : ''}`} onClick={() => pick(p.months)}>
+            <i>{p.months === months && <Icon name="check" size={15} weight="bold" />}</i>
+            <span className="grow">
+              <b>{monthsWord(t, p.months)}{p.months === best && <em>{t('الأوفر')}</em>}</b>
+              <span suppressHydrationWarning>{t('حتى {date}', { date: until(p.months) })}</span>
+            </span>
+            <span className="px-plan-p">
+              <b dir="ltr">{p.price} MRU</b>
+              {saved > 0 && <span>{t('توفّر {n} MRU', { n: saved })}</span>}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 const DAY = 86400000;
 const dayOf = (iso, lang) => new Date(iso).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'ar-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
 
-export default function Pro({ status, price, number, gives, examIn }) {
+export default function Pro({ status, plans, number, gives, examIn }) {
   const t = useT();
-  const router = useRouter();
+  const refresh = useSureRefresh(status);
   const [paying, setPaying] = useState(false);
+  const [months, setMonths] = useState(plans[0].months);
+  const plan = plans.find((p) => p.months === months);
   const [app, setApp] = useState(null);
   const [from, setFrom] = useState('');
   const [file, setFile] = useState(null);
@@ -48,13 +78,13 @@ export default function Pro({ status, price, number, gives, examIn }) {
     if (!app || !sender || ours || !file || busy) return;
     setBusy(true); setError(null);
     const form = new FormData();
-    form.set('method', app); form.set('sender', sender); form.set('file', file);
+    form.set('method', app); form.set('sender', sender); form.set('months', plan.months); form.set('file', file);
     const res = await fetch('/api/pro', { method: 'POST', body: form }).catch(() => null);
     const out = await res?.json().catch(() => null);
     setBusy(false);
     if (!res?.ok) { setError(out?.error || t('تعذّر الإرسال، حاول مرة أخرى')); return; }
     setPaying(false); setFile(null);
-    router.refresh();
+    refresh();
   };
 
   if (!paying) {
@@ -73,6 +103,12 @@ export default function Pro({ status, price, number, gives, examIn }) {
           ) : (
             <h1>{gives.why ? t('افهم كل سؤال قبل أن تراه في الامتحان') : t('ادخل الامتحان وأنت جاهز')}</h1>
           )}
+          {status.active && left <= 5 && !status.pending && (
+            <div className="px-note ending"><Icon name="clock" size={20} /><div><b>{t('ينتهي Pro بعد {left}', { left: daysWord(t, left) })}</b><span>{t('جدّده الآن لتبقى شروحك وامتحاناتك التجريبية مفتوحة.')}</span></div></div>
+          )}
+          {!status.active && status.until && !status.pending && (
+            <div className="px-note ending"><Icon name="clock" size={20} /><div><b>{t('انتهى اشتراكك في {date}', { date: dayOf(status.until, t.lang) })}</b><span>{t('جدّده لتستعيد كل ما فتحه لك Pro.')}</span></div></div>
+          )}
           {status.pending && (
             <div className="px-note"><Icon name="clock" size={20} /><div><b>{t('نراجع إيصالك')}</b><span>{t('سيصلك إشعار حين يُفتح Pro.')}</span></div></div>
           )}
@@ -83,6 +119,7 @@ export default function Pro({ status, price, number, gives, examIn }) {
         </header>
 
         <div className="px-sheet">
+          {!status.pending && <Plans plans={plans} months={months} pick={setMonths} from={status.active ? status.until : null} />}
           <Bento gives={gives} left={examIn} />
           <h2>{t('المجاني يبقى مجانيًا')}</h2>
           <Compare gives={gives} />
@@ -90,8 +127,8 @@ export default function Pro({ status, price, number, gives, examIn }) {
 
         {!status.pending && (
           <div className="px-bar">
-            <div><b dir="ltr">{price} MRU</b><span>{t('للشهر، بلا تجديد تلقائي')}</span></div>
-            <button onClick={() => { setPaying(true); window.scrollTo(0, 0); }}>{status.active ? t('جدّد') : t('اشترك')}</button>
+            <div><b dir="ltr">{plan.price} MRU</b><span>{t('{months}، بلا تجديد تلقائي', { months: monthsWord(t, plan.months) })}</span></div>
+            <button onClick={() => { setPaying(true); window.scrollTo(0, 0); }}>{status.until ? t('جدّد') : t('اشترك')}</button>
           </div>
         )}
       </div>
@@ -124,7 +161,7 @@ export default function Pro({ status, price, number, gives, examIn }) {
                 <b dir="ltr">{spacedPhone(number)}</b>
                 <button className="pro-copy" onClick={copy}>{copied ? t('نُسخ') : t('نسخ')}</button>
               </div>
-              <div className="pro-amount"><span>{t('المبلغ')}</span><b dir="ltr">{price} MRU</b></div>
+              <div className="pro-amount"><span>{t('المبلغ')} · {monthsWord(t, plan.months)}</span><b dir="ltr">{plan.price} MRU</b></div>
             </div>
 
             <div className="card pro-steps">

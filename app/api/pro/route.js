@@ -6,7 +6,7 @@ import { NextResponse } from 'next/server';
 import { currentProfile } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { payPhone } from '@/lib/payPhone';
-import { METHODS, PAY_NUMBER, RECEIPTS, putReceipt, proStatus } from '@/lib/pro';
+import { METHODS, planOf, PAY_NUMBER, RECEIPTS, putReceipt, proStatus } from '@/lib/pro';
 import { getT } from '@/lib/lang';
 
 export const runtime = 'nodejs';
@@ -28,12 +28,15 @@ export async function POST(request) {
   if (!sender || sender === PAY_NUMBER) {
     return NextResponse.json({ error: t('اكتب الرقم الذي دفعت منه.') }, { status: 400 });
   }
+  // An app opened before the plans existed sends none: that is one month.
+  const plan = planOf(form.get('months') || 1);
+  if (!plan) return NextResponse.json({ error: t('اختر مدة الاشتراك') }, { status: 400 });
   const now = await proStatus(me.id);
   if (now.pending) return NextResponse.json({ error: t('طلبك السابق قيد المراجعة') }, { status: 409 });
 
   try {
     const receipt = await putReceipt(file, me.id);
-    const { error } = await supabaseAdmin().from('pro_requests').insert({ user_id: me.id, method, sender, receipt, months: 1, status: 'pending', created_at: new Date().toISOString() });
+    const { error } = await supabaseAdmin().from('pro_requests').insert({ user_id: me.id, method, sender, receipt, months: plan.months, status: 'pending', created_at: new Date().toISOString() });
     if (error) {
       // No row to point at it: the receipt is not left behind on its own.
       await supabaseAdmin().storage.from(RECEIPTS).remove([receipt]).catch(() => {});

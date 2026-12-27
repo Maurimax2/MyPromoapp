@@ -84,15 +84,14 @@ necessity, not a preference.
 
 ## Design
 
-- **The v2 look (2026-10), approved by the owner on mock-ups** in `design/`
-  (`v2-screens.html`, `v2-feed.html`): a deep green head (`#0F4A3B`) with the
-  one thing to do now, white cards on a cool grey (`#F2F4F3`), soft shadows,
-  22px radius. Mock up a screen and show it before building it.
-- **The green is the app's header everywhere** (owner, 2026-10-29: «change
-  all the screens»). الرئيسية, الترتيب and أنا have a full green head with
-  the page on a sheet pulled up into it; every other screen's `.head` is the
-  same green, rounded at the bottom, still sticky. الدراسة keeps the white
-  head of its mock-up.
+- **A white page (black in the dark), grey tiles, green only on what is
+  pressed** (owner, 2026-12-26), on every screen. **Never a big green head, never
+  purple.** A screen's `.head` is the page's own colour: a bold title and a round
+  grey way back, still sticky. Tokens: `--bg` the page, `--surface`/`--tile` a
+  tile, `--press`/`--on-press` a button and its text (dark text in the dark:
+  never type `#fff` on `--press`), `--soft` a chosen thing. The panel keeps the
+  old white-on-grey, pinned on `.admin`.
+- Mock up a new screen and show it before building it.
 - **No gray helper line under a title.** A title says what it is; a second
   line exists only when it carries a fact (a count, a date, an author).
 - Typeface is **Alexandria**, Arabic and Latin in one face.
@@ -101,7 +100,8 @@ necessity, not a preference.
   a stylesheet answers — which on mobile data is most of why a screen took
   seconds to appear. Never put a render-blocking third-party request back.
 - One icon set (Lucide paths, stroke 2), one radius, one shadow.
-- Orange is spent only where something needs attention — not decoration.
+- Orange is a streak's flame (`--fire`) and nothing else. Wrong and leaving are
+  red (`--wrong`); a count that waits for you is green.
 - **Dark mode is a switch** (الرئيسية's head, أنا ← الوضع الليلي), kept per
   phone in the cookie `mp-theme` and put on `<html data-theme>` by the layout,
   so the first paint is already the right one. The tokens have a dark set in
@@ -653,6 +653,23 @@ missing from both sources, and is not faked:
   in a call and every 10 s without one, never in the background — it was every
   4 s, about 900 calls an hour per student. «Here» in a room is a ping a
   minute (`lib/rooms.js`, seen in the last 150 s), not every half minute.
+
+## The new home and the new 3D anatomy (2026-12-26)
+
+- **White or black, green only on what is pressed** (owner): no green head, no
+  purple. Tokens `--page`, `--tile`, `--press`, `--on-press`, `--soft`. This
+  replaces the green head of the home described above.
+- **Who sees what on الرئيسية** (owner; `lib/anatomy/subjects3d.js`): first years
+  the limbs and the histology lab; PCEM2 the head and neck, the neuroanatomy and
+  the lab; PCED2 the head and neck and the teeth, no histology; nobody else.
+- **The 3D subjects are pages of their own** in `public/anatomie3d/<id>/`, framed
+  by `app/anatomie/3d/[sujet]`, which hands them `window.MyPromoTrain` (theme,
+  back, Pro, price, subscribe, load, save). The 3D is free; the training is 10
+  questions, then 3 a day, without Pro. Counted on the phone, per account: it
+  can be got round, and progress does not follow to a new phone.
+- Their files are kept a month by the phone: **a changed model needs a new file
+  name**. Content not yet reviewed by a professor.
+- **The exams are on 1 February 2027**, as the faculty's planning says.
 
 ## Working method
 
@@ -1234,6 +1251,8 @@ missing from both sources, and is not faked:
   Justification on every MCQ (free sees its first two lines, the rest blurred —
   the words never leave the server), the histology lab, the mock exams and the
   study planner. Staff see all of it, to check it.
+- **Three lengths: 1, 3 or 5 months** (owner, 2026-12-27), the same features in
+  each. Prices are `PLANS` in `lib/pro.js`; staff approve the months that were paid.
 - **200 MRU a month**, sent to 33063008 by Bankily, Masrvi or Sedad
   (`lib/pro.js`). The student uploads the receipt on `/pro`; it goes to the
   private bucket `receipts`; اللوحة ← الاشتراكات shows it big and «افتح Pro
@@ -1268,7 +1287,7 @@ missing from both sources, and is not faked:
 - Learn a lecture, its QCM two days later, a second round in the time left, a
   mock exam of each subject in the last five days. A plan that does not fit
   says how much is left over rather than cramming.
-- The exams are on **2 February 2027** (`EXAM_DATE`); the plan is the first
+- The exams are on **1 February 2027** (`EXAM_DATE`); the plan is the first
   semester's subjects. Change both for the next session.
 - No reminders yet: a reminder is a timer on the server, and the free plan
   cannot afford one per student.
@@ -1326,3 +1345,17 @@ missing from both sources, and is not faked:
   study room's model. What sits on the stage turns dark; the dock and the
   glass panels keep their dark glass. `build-dark-css.mjs` leaves
   `.m3d-page` and `.rm-stage` alone, so it stays white in dark mode.
+
+## The 3D training: colour, and the small Pro window (owner, 2026-12-27)
+
+- **Every chapter has its own colour** (`HUE` in the three `index.html`): its
+  card, its questions' background, its result. Never purple. Buttons and right
+  answers stay green. This is the training's own exception to «grey tiles».
+- **A lock never shows the price.** What asks for Pro is a small window over
+  the screen the student is on: «Il te faut un abonnement Pro», what Pro gives
+  their year (`proGives` in `lib/anatomy/subjects3d.js`), «S’abonner à Pro».
+  The price is on `/pro`.
+- **The training comes up while studying, gently**: «Question éclair» in a
+  structure's card, a prompt after a few structures that leaves by itself and
+  comes less often when ignored, and one at the end of a chapter.
+- The three pages share this code: change all three the same way.

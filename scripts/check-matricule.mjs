@@ -28,7 +28,7 @@ is('so does a dash', normalise('D0-4458'), 'D04458');
 is('D04458 is a matricule', looksRight(normalise('D04458')), true);
 is('a name is not', looksRight(normalise('Sidi')), false);
 is('nothing typed is named as nothing typed', matriculeError(''), 'اكتب رقمك الجامعي');
-is('a wrong shape says so', matriculeError('12'), 'رقم جامعي غير صالح — مثال: D04458');
+is('a wrong shape says so', matriculeError('12'), 'رقم جامعي غير صالح — مثال: D12345');
 is('a good one has nothing wrong with it', matriculeError('d0 4458'), null);
 
 console.log('— what the database refused');

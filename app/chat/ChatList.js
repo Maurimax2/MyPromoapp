@@ -52,7 +52,7 @@ export default function ChatList({ chats, mates }) {
         {chats.map((c) => (
           <Link key={c.id} href={`/chat/${c.id}`} className="card">
             <div className="card-row">
-              <div className="av" style={{ width: 44, height: 44, fontSize: 14, background: 'var(--olive)' }}>
+              <div className="av" style={{ width: 44, height: 44, fontSize: 14, background: '#0F5C45' }}>
                 {initials(c.person)}
               </div>
               <div className="grow">
@@ -70,7 +70,7 @@ export default function ChatList({ chats, mates }) {
             {others.map((m) => (
               <button key={m.id} className="card" onClick={() => open(m.id)} disabled={busy}>
                 <div className="card-row">
-                  <div className="av" style={{ width: 44, height: 44, fontSize: 14, background: 'var(--ink-3)' }}>
+                  <div className="av" style={{ width: 44, height: 44, fontSize: 14, background: '#5B626C' }}>
                     {initials(m)}
                   </div>
                   <div className="grow"><div className="nm">{name(m)}</div></div>

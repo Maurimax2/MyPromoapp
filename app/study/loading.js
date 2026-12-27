@@ -3,7 +3,7 @@
 // There was none once, so tapping the tab did nothing at all until every
 // subject had arrived — it looked like the tab was broken. Now the screen is
 // there the instant it is tapped, in its own shape: the title, the search,
-// the years, the four tools two by two, then the subjects' banners.
+// the years, the four tools, then the subjects two by two.
 
 export default function Loading() {
   return (
@@ -20,10 +20,12 @@ export default function Loading() {
 
       <div className="scroll st-flow">
         <div className="st-tools2">
-          {[0, 1, 2, 3].map((i) => <div key={i} className="sk" style={{ height: 58, borderRadius: 18 }} />)}
+          {[0, 1, 2, 3].map((i) => <div key={i} className="sk" style={{ height: 92, borderRadius: 20 }} />)}
         </div>
         <div className="sk sk-line" style={{ width: 120, marginTop: 8 }} />
-        {[0, 1, 2].map((i) => <div key={i} className="sk olive" style={{ height: 160, borderRadius: 24 }} />)}
+        <div className="st-banners">
+          {[0, 1, 2, 3].map((i) => <div key={i} className="sk" style={{ height: 178, borderRadius: 24 }} />)}
+        </div>
       </div>
     </>
   );

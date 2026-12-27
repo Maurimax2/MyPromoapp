@@ -35,13 +35,15 @@ const SAYS = {
   news:        (n, t) => n.news?.title || n.body || t('إعلان'),
   pro_on:      (n, t) => t('فُتح لك MyPromo Pro'),
   pro_refused: (n, t) => t('لم نقبل إيصالك'),
+  pro_ending:  (n, t) => t('ينتهي MyPromo Pro يوم {date} — جدّده', { date: n.body ? new Date(n.body).toLocaleDateString(t.lang === 'fr' ? 'fr-FR' : 'ar-u-nu-latn', { day: 'numeric', month: 'long', timeZone: 'UTC' }) : '' }),
+  pro_ended:   (n, t) => t('انتهى اشتراكك في MyPromo Pro'),
 };
 
 const ICON = {
   like: 'heart', comment: 'msg', answer: 'msg', accepted: 'check', approved: 'person',
   duel: 'swords', duel_done: 'swords', duel_ok: 'swords', duel_no: 'swords',
   friend_req: 'addFriend', friend_ok: 'friend', friend_post: 'friends', friend_room: 'video',
-  news: 'news', pro_on: 'sparkle', pro_refused: 'alert',
+  news: 'news', pro_on: 'sparkle', pro_refused: 'alert', pro_ending: 'clock', pro_ended: 'clock',
 };
 
 
@@ -105,7 +107,7 @@ export default function Notifications({ items }) {
                 <div className="nm">{line}</div>
                 {n.kind === 'news'
                   ? n.news?.body && <div className="mt notif-news" dir="auto">{n.news.body}</div>
-                  : n.body && <div className="mt" dir="auto">{n.body}</div>}
+                  : n.body && n.kind !== 'pro_ending' && <div className="mt" dir="auto">{n.body}</div>}
                 <div className="mt" suppressHydrationWarning>{ago(t, n.created_at)}</div>
               </div>
             </div>

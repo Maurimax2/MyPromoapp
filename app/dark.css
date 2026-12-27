@@ -1,7 +1,4 @@
 /* Written by scripts/build-dark-css.mjs from globals.css. Do not edit. */
-[data-theme='dark'] .notice-t {
-    color: #dcccc4
-}
 [data-theme='dark'] .ctm-del {
     background: #161E1A
 }
@@ -11,27 +8,11 @@
 [data-theme='dark'] .m3d-pin::before {
     border: 2px solid #333333
 }
-[data-theme='dark'] .duelline {
-    border: 1px solid #534841
-}
-[data-theme='dark'] .door.needs {
-    border-color: #534841
-}
 [data-theme='dark'] .you-row {
     border: 1px solid #454e47
 }
 [data-theme='dark'] .duel-rivals {
     border: 1px solid #454e47
-}
-[data-theme='dark'] .st-tool.clay {
-    border: 1px solid #534841
-}
-[data-theme='dark'] .me-ring-lv {
-    background: #586639;
-    color: #d0ddd6
-}
-[data-theme='dark'] .me-nums > span.hot {
-    border-color: #534841
 }
 [data-theme='dark'] .me-cell.s1 {
     background: #445749
@@ -54,12 +35,6 @@
 [data-theme='dark'] .bc-ok {
     background: #2a2415
 }
-[data-theme='dark'] .sj-ch.on {
-    border-color: #454e47
-}
-[data-theme='dark'] .sj-lec {
-    border-bottom: 1px solid #413f39
-}
 [data-theme='dark'] .qz-segs i.now {
     background: #445749
 }
@@ -71,10 +46,10 @@
     color: #e1dac9
 }
 [data-theme='dark'] .ar-go {
-    color: #dee2df
+    color: #daece7
 }
 [data-theme='dark'] .arena .qz-opt.on .qz-l {
-    color: #dee2df
+    color: #daece7
 }
 [data-theme='dark'] .arena .qz-opt.right .qz-l {
     color: #dee2df
@@ -83,7 +58,7 @@
     color: #dee2df
 }
 [data-theme='dark'] .arena .qz-go {
-    color: #dee2df
+    color: #daece7
 }
 [data-theme='dark'] .usr-wa {
     background: #233a2a;
@@ -117,19 +92,9 @@
 [data-theme='dark'] .lv-medal {
     background: radial-gradient(circle at 35% 28%, #2d5a3f 0%, #43A26E 45%, #1B4A31 100%)
 }
-[data-theme='dark'] .tt-chip[data-on='true'] i {
-    background: #2a2415
-}
-[data-theme='dark'] .tt-card.exam {
-    border-color: #56463e;
-    background: #2e2117
-}
 [data-theme='dark'] .bd-sys button[data-on="true"] {
     background: #363327;
     border-color: #413f36
-}
-[data-theme='dark'] .bd-regions button[data-on="true"], [data-theme='dark'] .bd-chips button[data-on="true"] {
-    color: #dee2df
 }
 [data-theme='dark'] .bd-dock button[data-on="true"] {
     color: #dee2df
@@ -137,23 +102,9 @@
 [data-theme='dark'] .bd-tag {
     color: #ece7dd
 }
-[data-theme='dark'] .bd-acts button[data-on="true"] {
-    color: #dee2df
-}
-[data-theme='dark'] .bd-seg button[data-on="true"] {
-    color: #dee2df
-}
 [data-theme='dark'] .pv-kind {
     color: #cae1da;
     background: #274335
-}
-[data-theme='dark'] .pv-kind.question {
-    color: #e4d2ca;
-    background: #3f2b20
-}
-[data-theme='dark'] .pv-body.ask {
-    background: #3f2b20;
-    color: #e4d2ca
 }
 [data-theme='dark'] .rm-stage-doc .rm-stage-body {
     background: #161E1A
@@ -161,35 +112,6 @@
 [data-theme='dark'] .ex-give {
     background: #161E1A
 }
-[data-theme='dark'] .po-day {
-    background: #161E1A;
-    color: #dfe7e4
-}
-[data-theme='dark'] .po-days button b {
-    color: #dfe7e4
-}
-[data-theme='dark'] .po-row {
-    border-top: 1px solid #3a3f3c
-}
-[data-theme='dark'] .po-row em {
-    color: #cae1da
-}
-[data-theme='dark'] .pro-big {
-    background: #36261b
-}
-[data-theme='dark'] .pro-lock .pro-big {
-    background: #36261b
-}
-[data-theme='dark'] .apro-pill {
-    background: #36261b
-}
 [data-theme='dark'] .apro-no {
     border: 1px solid #503838 !important
-}
-[data-theme='dark'] .me-list-ic.pro-me {
-    background: #36261b
-}
-[data-theme='dark'] .pn-cta.light {
-    background: #161E1A;
-    color: #cfe3de
 }

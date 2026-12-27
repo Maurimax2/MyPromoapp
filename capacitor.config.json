@@ -20,5 +20,16 @@
     "backgroundColor": "#F3F1E9",
     "contentInset": "never",
     "allowsLinkPreview": false
+  },
+  "plugins": {
+    "SocialLogin": {
+      "providers": {
+        "google": true,
+        "apple": true,
+        "facebook": false,
+        "twitter": false
+      },
+      "logLevel": 1
+    }
   }
 }

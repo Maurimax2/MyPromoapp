@@ -92,7 +92,7 @@ export default async function PersonPage({ params }) {
       <header className="head">
         <div className="head-row">
           <Link href="/profile" className="icobtn" aria-label={t('رجوع')}>
-            <Icon name="chev" size={19} />
+            <Icon name="chevR" size={19} />
           </Link>
           <div className="head-t">{name || t('لم نجد أحدًا')}</div>
           {person && (
@@ -114,7 +114,7 @@ export default async function PersonPage({ params }) {
         ) : (
           <>
             <div className="me">
-              <div className="av" style={{ width: 68, height: 68, fontSize: 22, background: 'var(--olive)' }}>
+              <div className="av" style={{ width: 68, height: 68, fontSize: 22, background: '#0F5C45' }}>
                 {name.slice(0, 2)}
               </div>
               <div className="me-name">{name}</div>

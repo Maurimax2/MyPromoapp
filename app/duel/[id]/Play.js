@@ -13,17 +13,19 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useSureRefresh } from '@/lib/useSureRefresh';
 import Icon from '@/components/Icon';
 import Quiz from '@/components/Quiz';
 import { useT } from '@/components/Lang';
 
 const SPARKS = Array.from({ length: 10 }, (_, n) => ({
-  a: `${n * 36 + 8}deg`, c: n % 2 ? '#E08A5E' : '#FFE7A8', d: `${0.5 + (n % 4) * 0.05}s`,
+  a: `${n * 36 + 8}deg`, c: n % 2 ? '#8FE3C0' : '#FFE7A8', d: `${0.5 + (n % 4) * 0.05}s`,
 }));
 
 export default function Play({ id, questions, title, seconds = 0, me, them }) {
   const t = useT();
   const router = useRouter();
+  const refresh = useSureRefresh(questions);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   // vs → 3 → 2 → 1 → go → quiz
@@ -44,9 +46,10 @@ export default function Play({ id, questions, title, seconds = 0, me, them }) {
       body: JSON.stringify({ answers }),
     });
     const d = await res.json().catch(() => ({}));
-    setBusy(false);
-    if (!res.ok) { setError(d.error || t('تعذّر الإرسال')); return; }
-    router.refresh();
+    // Busy until the result takes this screen's place: let go here, the quiz came
+    // back at its first question for as long as the refresh took.
+    if (!res.ok) { setBusy(false); setError(d.error || t('تعذّر الإرسال')); return; }
+    refresh();
   };
 
   if (error) {

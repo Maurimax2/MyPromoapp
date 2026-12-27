@@ -13,6 +13,7 @@ import { getT } from '@/lib/lang';
 import { blockedAmong } from '@/lib/blocks';
 import { badgeOf, inProgram } from '@/lib/data-core';
 import { programOf } from '@/lib/anatomy/program';
+import { subjects3D } from '@/lib/anatomy/subjects3d';
 import { daysLeft } from '@/lib/plan-core';
 
 export const dynamic = 'force-dynamic';
@@ -265,16 +266,18 @@ export default async function Feed({ searchParams }) {
   // By name, not by lib/histo/lab.js: that file is the whole lab's text, and
   // /feed is the screen a cold start pays for. Both years' lab is their S1
   // histology (lib/histo/lab.js, LAB).
-  // Second-year dentistry has the teeth, and no histology (owner, 2026-12-03).
+  // Second-year dentistry has the teeth and the head and neck, and no histology
+  // (owner, 2026-12-26). Every other year has neither card.
   const taught = programOf(profile.promo);
   const histo = taught ? subjectRows.find((m) => /histolog/i.test(m.name) && !/embryo/i.test(m.name)
     && String(m.semester || '').toUpperCase().replace(/^S?/, 'S') === 'S1') : null;
-  const features = profile.promo === 'pced2'
-    ? { ana: { href: '/anatomie/pced2/s1/dents', name: 'Anatomie dentaire', img: 'dents' } }
-    : taught && {
-      lab: histo ? { href: `/archive/${histo.id}?tab=lab`, img: taught.promo === 'pcem1' ? 'osseux' : 'urinaire' } : null,
-      ana: { href: '/anatomie/corps', name: 'Anatomie 3D', img: taught.parts[0] },
-    };
+  const ana = subjects3D(profile.promo);
+  const features = ana.length ? {
+    ana: ana.map((s) => ({ href: `/anatomie/3d/${s.id}`, name: s.name })),
+    img: ana[0].img,
+    lab: histo ? `/archive/${histo.id}?tab=lab` : null,
+    dents: profile.promo === 'pced2' ? '/anatomie/pced2/s1/dents' : null,
+  } : null;
 
   const subjects = rail.map((m) => ({
     id: m.id,

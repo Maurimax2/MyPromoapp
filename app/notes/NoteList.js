@@ -155,7 +155,7 @@ export default function NoteList({ groups, subjects, me }) {
                 <>
                   <div className="note-top">
                     {n.author ? (
-                      <div className="av" style={{ width: 38, height: 38, fontSize: 12.5, background: 'var(--olive)' }}>
+                      <div className="av" style={{ width: 38, height: 38, fontSize: 12.5, background: '#0F5C45' }}>
                         {initials(n.author)}
                       </div>
                     ) : (

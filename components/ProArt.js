@@ -121,15 +121,15 @@ const ART = {
   // The microscope, a stained slide on its stage.
   labo: (
     <>
-      <defs><Grad id="l1" a="#C77BDF" b="#6E2A96" /><Grad id="l2" a="#8B46B0" b="#43146A" /></defs>
+      <defs><Grad id="l1" a="#4FC496" b="#1E7A58" /><Grad id="l2" a="#36AD80" b="#0B3A2E" /></defs>
       <g transform="translate(24 24) scale(1.06) translate(-24.500 -23.500)"><path d="M27 12.500c9 1.500 13 8.500 11.500 16-.8 4-3 7.300-6.500 9.500" fill="none" stroke={G('l2')} strokeWidth="5" strokeLinecap="round" />
       <rect x="8" y="38" width="33" height="6" rx="3" fill={G('l2')} />
       <rect x="8" y="30.500" width="20" height="4" rx="2" fill={G('l2')} />
       <rect x="12" y="28" width="12" height="3" rx="1" fill="#FF8FC2" />
       <g transform="rotate(-18 22 15)">
-        <rect x="18.500" y="2.500" width="7" height="5" rx="1.500" fill="#43146A" />
+        <rect x="18.500" y="2.500" width="7" height="5" rx="1.500" fill="#0B3A2E" />
         <rect x="16.500" y="6" width="11" height="15" rx="3" fill={G('l1')} />
-        <rect x="19" y="21" width="6" height="4.500" rx="1.200" fill="#43146A" />
+        <rect x="19" y="21" width="6" height="4.500" rx="1.200" fill="#0B3A2E" />
         <path d="M19.500 9v8.500" stroke="#fff" strokeOpacity=".6" strokeWidth="1.800" strokeLinecap="round" />
       </g></g>
     </>
@@ -137,29 +137,29 @@ const ART = {
   // The answer sheet, and the clock over it.
   examen: (
     <>
-      <defs><Grad id="e1" a="#FFFFFF" b="#FFE3D3" /><Grad id="e2" a="#FF9A5C" b="#DF4E10" /></defs>
-      <rect x="5" y="4" width="29" height="37" rx="5.500" fill={G('e1')} stroke="#F3B592" strokeWidth="1.200" />
+      <defs><Grad id="e1" a="#FFFFFF" b="#DDF1E8" /><Grad id="e2" a="#4FC496" b="#1E7A58" /></defs>
+      <rect x="5" y="4" width="29" height="37" rx="5.500" fill={G('e1')} stroke="#A5D9C4" strokeWidth="1.200" />
       {[11, 18, 25, 32].map((y, r) => [11.500, 19.500, 27.500].map((x, c) => (
         <circle key={`${x}${y}`} cx={x} cy={y} r="2.500" fill={[1, 0, 2, 0][r] === c ? '#2B2430' : '#fff'}
-          stroke={[1, 0, 2, 0][r] === c ? '#2B2430' : '#E39B74'} strokeWidth="1.300" />
+          stroke={[1, 0, 2, 0][r] === c ? '#2B2430' : '#8DBBA8'} strokeWidth="1.300" />
       )))}
-      <rect x="32" y="18.500" width="5" height="4" rx="1" fill="#B93C08" />
+      <rect x="32" y="18.500" width="5" height="4" rx="1" fill="#1E7A58" />
       <circle cx="34.500" cy="32.500" r="11" fill={G('e2')} stroke="#fff" strokeWidth="1.800" />
       <circle cx="34.500" cy="32.500" r="7" fill="#fff" />
-      <path d="M34.500 28.500v4l2.800 1.900" fill="none" stroke="#B93C08" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M34.500 28.500v4l2.800 1.900" fill="none" stroke="#1E7A58" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </>
   ),
   // The calendar, up to the day that matters.
   plan: (
     <>
-      <defs><Grad id="n1" a="#FFFFFF" b="#DCE8FF" /><Grad id="n2" a="#5E8FFF" b="#2350C8" /></defs>
-      <rect x="5" y="8" width="38" height="35" rx="7" fill={G('n1')} stroke="#AEC6FA" strokeWidth="1.200" />
+      <defs><Grad id="n1" a="#FFFFFF" b="#DDF1E8" /><Grad id="n2" a="#4FC496" b="#1E7A58" /></defs>
+      <rect x="5" y="8" width="38" height="35" rx="7" fill={G('n1')} stroke="#A5D9C4" strokeWidth="1.200" />
       <path d="M5 18v-3a7 7 0 0 1 7-7h24a7 7 0 0 1 7 7v3z" fill={G('n2')} />
-      <path d="M15 4.500v7M33 4.500v7" stroke="#1B3E9E" strokeWidth="3.400" strokeLinecap="round" />
+      <path d="M15 4.500v7M33 4.500v7" stroke="#0B3A2E" strokeWidth="3.400" strokeLinecap="round" />
       {[[12.500, 25], [20, 25], [27.500, 25], [12.500, 33], [20, 33]].map(([x, y]) => (
-        <rect key={`${x}${y}`} x={x - 2.300} y={y - 2.300} width="4.600" height="4.600" rx="1.500" fill="#9DBBFA" />
+        <rect key={`${x}${y}`} x={x - 2.300} y={y - 2.300} width="4.600" height="4.600" rx="1.500" fill="#8ED8BA" />
       ))}
-      <circle cx="33" cy="33" r="7" fill="#F26B1D" />
+      <circle cx="33" cy="33" r="7" fill="#1E7A58" />
       <path d="m29.900 33.100 2.200 2.200 4-4.400" fill="none" stroke="#fff" strokeWidth="2.300" strokeLinecap="round" strokeLinejoin="round" />
     </>
   ),

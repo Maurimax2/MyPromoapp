@@ -96,7 +96,7 @@ export default function Talk({ chat, person, first, me }) {
       <header className="head">
         <div className="head-row">
           <BackButton fallback="/chat" size={19} />
-          <div className="av" style={{ width: 38, height: 38, fontSize: 13, background: 'var(--olive)' }}>
+          <div className="av" style={{ width: 38, height: 38, fontSize: 13, background: '#0F5C45' }}>
             {initials(person)}
           </div>
           <div className="grow"><div className="head-t" style={{ fontSize: 17 }}>{name(person)}</div></div>

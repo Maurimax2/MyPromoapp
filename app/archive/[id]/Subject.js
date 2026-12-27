@@ -148,7 +148,7 @@ export default function Subject({
     <>
       <div className="sj">
         {/* ================= the banner ================= */}
-        <div className="sj-hero r1" style={{ '--sj-bg': shades[0], '--a': shades[0], '--b': shades[1] }}>
+        <div className="sj-hero r1">
           <div className="sj-hero-top">
             <BackButton fallback="/study" className="sj-back" />
             <span className="grow" />
@@ -175,8 +175,8 @@ export default function Subject({
           <div className="sj-hero-p">
             <span className="sj-ring">
               <svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true">
-                <circle cx="29" cy="29" r="24" fill="none" stroke="rgba(255,255,255,.18)" strokeWidth="5" />
-                <circle className="sj-ring-go" cx="29" cy="29" r="24" fill="none" stroke="#FFFDF8" strokeWidth="5"
+                <circle cx="29" cy="29" r="24" fill="none" stroke="var(--line)" strokeWidth="5" />
+                <circle className="sj-ring-go" cx="29" cy="29" r="24" fill="none" stroke="var(--press)" strokeWidth="5"
                   strokeLinecap="round" strokeDasharray={RING} strokeDashoffset={RING * (1 - pct / 100)} />
               </svg>
               <b>{pct}%</b>
@@ -290,12 +290,12 @@ export default function Subject({
                   </Link>
                   {banks.map((b) => {
                     const rec = best[`${id}:${b.fid}`];
-                    const ink = !rec ? '#979992' : rec.best >= 70 ? '#2A5B3E' : rec.best >= 50 ? '#8A6A14' : '#A8502A';
+                    const ink = !rec ? 'var(--ink-3)' : rec.best >= 50 ? 'var(--press)' : 'var(--wrong)';
                     return (
                       <Link key={b.fid} href={`/quiz/${id}/${b.fid}`} className="sj-bank">
                         <span className="sj-bank-r">
                           <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
-                            <circle cx="23" cy="23" r="19" fill="none" stroke="#EAE8E0" strokeWidth="4" />
+                            <circle cx="23" cy="23" r="19" fill="none" stroke="var(--line)" strokeWidth="4" />
                             <circle className="sj-ring-go" cx="23" cy="23" r="19" fill="none" stroke={ink} strokeWidth="4"
                               strokeLinecap="round" strokeDasharray={SMALL} strokeDashoffset={SMALL * (1 - (rec?.best || 0) / 100)} />
                           </svg>

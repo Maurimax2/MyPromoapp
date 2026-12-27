@@ -40,6 +40,7 @@ export default function Today({ next, now }) {
   const day = all[0]?.day;
   // A day with little left in it runs on into the next ones.
   const full = all.filter((x) => x.day === day);
+  const when = day ? whenIs(day, clock.day, t) : ''; const date = day ? longDay(day, t) : '';
   const rows = full.length >= SHOWN ? full : all.slice(0, SHOWN);
 
   return (
@@ -47,10 +48,10 @@ export default function Today({ next, now }) {
       {rows.length > 0 && (
         <>
           <header>
-            <b>{whenIs(day, clock.day, t)}</b>
-            <span>{longDay(day, t)}</span>
+            <b>{t('دروسك القادمة')}</b>
             <Link href="/timetable">{t('الجدول')}</Link>
           </header>
+          <h3>{when}{when.toLowerCase() !== date.toLowerCase() && <span> {date}</span>}</h3>
           {rows.slice(0, SHOWN).map((x, i) => {
             const live = x.day === clock.day && minOf(x.start) <= clock.min;
             const inner = (
@@ -78,9 +79,10 @@ export default function Today({ next, now }) {
           {full.length > SHOWN && <Link href="/timetable" className="hh-more">{t('و{n} بعدها', { n: full.length - SHOWN })}</Link>}
         </>
       )}
-      <Link href="/plan" className="hh-go">
-        <span>{mine ? t('برنامجك') : t('اصنع برنامجك')} <u className="hh-tag pro">Pro</u></span>
-      </Link>
+      <div className="ho-plan">
+        <div><b>{t('برنامجك للامتحان')}</b><u className="ho-pro"><Icon name="crown" size={12} />Pro</u></div>
+        <Link href="/plan">{mine ? t('افتح برنامجك') : t('اصنع برنامجك')}</Link>
+      </div>
     </section>
   );
 }

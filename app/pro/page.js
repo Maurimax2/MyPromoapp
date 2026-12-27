@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { currentProfile } from '@/lib/supabase/server';
-import { proStatus, PRICE_MRU, PAY_NUMBER } from '@/lib/pro';
+import { proStatus, PLANS, PAY_NUMBER } from '@/lib/pro';
 import { subjectsOf, sourcesOf } from '@/lib/catalogue';
 import { supabaseServer } from '@/lib/supabase/server';
 import { looksLikeExam } from '@/lib/exam';
@@ -38,5 +38,5 @@ export default async function ProPage() {
   const me = await currentProfile();
   if (!me) redirect('/login?next=%2Fpro');
   const [status, gives] = await Promise.all([proStatus(me.id), givesTo(me.promo || 'pcem2')]);
-  return <Pro status={status} price={PRICE_MRU} number={PAY_NUMBER} gives={gives} examIn={daysLeft()} />;
+  return <Pro status={status} plans={PLANS} number={PAY_NUMBER} gives={gives} examIn={daysLeft()} />;
 }

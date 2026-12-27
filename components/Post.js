@@ -26,7 +26,7 @@ import { ago } from '@/lib/i18n';
 
 // A face needs a colour, and it has to be the same colour tomorrow, so it is
 // read off the id rather than handed out (the same rule as الرئيسية's).
-const FACES = ['#2A5B3E', '#A8502A', '#14555F', '#8A6A14', '#4B5B3A', '#6B4A3A', '#5B3A6B', '#2F5560'];
+const FACES = ['#2A5B3E', '#A8502A', '#14555F', '#8A6A14', '#4B5B3A', '#6B4A3A', '#2F4A6B', '#2F5560'];
 const faceOf = (id = '') => {
   let n = 0;
   for (let i = 0; i < id.length; i += 1) n = (n * 31 + id.charCodeAt(i)) % 997;

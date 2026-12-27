@@ -1,11 +1,11 @@
 'use client';
 
 // One receipt at a time, full width: staff check the number it came from,
-// the number it was sent to, the amount and the date, then open Pro for a month or refuse with a reason
+// the number it was sent to, the amount and the date, then open Pro for the months it paid for or refuse with a reason
 // the student is shown.
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useSureRefresh } from '@/lib/useSureRefresh';
 import { spacedPhone } from '@/lib/payPhone';
 import Icon from '@/components/Icon';
 
@@ -18,8 +18,9 @@ const since = (iso) => {
   return h < 24 ? `منذ ${h} ساعة` : day(iso);
 };
 
-function Request({ r, price, number }) {
-  const router = useRouter();
+const monthsAr = (n) => (n === 1 ? 'شهر' : n === 2 ? 'شهرين' : `${n} أشهر`);
+
+function Request({ r, number, onDone }) {
   const [busy, setBusy] = useState(false);
   const [refusing, setRefusing] = useState(false);
   const [reason, setReason] = useState('');
@@ -34,7 +35,7 @@ function Request({ r, price, number }) {
     const out = await res?.json().catch(() => null);
     setBusy(false);
     if (!res?.ok) { setError(out?.error || 'تعذّر الحفظ'); return; }
-    router.refresh();
+    onDone(r.id);
   };
 
   return (
@@ -47,7 +48,7 @@ function Request({ r, price, number }) {
         <span className="apro-pill">جديد</span>
       </div>
       <div className="apro-from"><span>دفع من الرقم</span><b dir="ltr">{spacedPhone(r.sender)}</b></div>
-      <div className="apro-check">تحقّق: إلى <b dir="ltr">{number}</b> · <b dir="ltr">{price} MRU</b></div>
+      <div className="apro-check">تحقّق: إلى <b dir="ltr">{number}</b> · <b dir="ltr">{r.price} MRU</b> · {monthsAr(r.months || 1)}</div>
       {r.url ? (
         r.pdf
           ? <a className="apro-pdf" href={r.url} target="_blank" rel="noreferrer"><Icon name="file" size={20} /> افتح الإيصال (PDF)</a>
@@ -64,7 +65,7 @@ function Request({ r, price, number }) {
         </div>
       ) : (
         <div className="apro-two">
-          <button className="apro-ok" disabled={busy} onClick={() => act('approve')}>افتح Pro لشهر</button>
+          <button className="apro-ok" disabled={busy} onClick={() => act('approve')}>افتح Pro {r.months > 1 ? `لمدة ${monthsAr(r.months)}` : 'لشهر'}</button>
           <button className="apro-no" disabled={busy} onClick={() => setRefusing(true)}>رفض</button>
         </div>
       )}
@@ -73,11 +74,16 @@ function Request({ r, price, number }) {
   );
 }
 
-export default function ProQueue({ queue, active, recent, price, number }) {
+export default function ProQueue({ queue: sent, active, recent, number }) {
+  // Answered here: gone at once, whatever the refresh does.
+  const refresh = useSureRefresh(sent);
+  const [done, setDone] = useState([]);
+  const queue = sent.filter((r) => !done.includes(r.id));
+  const onDone = (id) => { setDone((d) => [...d, id]); refresh(); };
   return (
     <div className="admin-body">
       <div className="admin-card-t">{queue.length ? `${queue.length} بانتظار التحقّق` : 'لا إيصال بانتظار التحقّق'}</div>
-      {queue.map((r) => <Request key={r.id} r={r} price={price} number={number} />)}
+      {queue.map((r) => <Request key={r.id} r={r} number={number} onDone={onDone} />)}
 
       <div className="admin-card-t" style={{ marginTop: 10 }}>مشتركون الآن · {active.length}</div>
       <div className="admin-card apro-list">
@@ -99,7 +105,7 @@ export default function ProQueue({ queue, active, recent, price, number }) {
               <div key={r.id} className="apro-row">
                 <b dir="auto" className="grow">{r.who.name}</b>
                 <span className="apro-sub" dir="ltr">{spacedPhone(r.sender)}</span>
-                <span className={r.status === 'approved' ? 'apro-yes' : 'apro-nope'}>{r.status === 'approved' ? 'فُتح' : 'رُفض'}</span>
+                <span className={r.status === 'approved' ? 'apro-yes' : 'apro-nope'}>{r.status === 'approved' ? `فُتح ${monthsAr(r.months || 1)}` : 'رُفض'}</span>
                 <span className="apro-sub">{r.decided_at ? since(r.decided_at) : ''}</span>
               </div>
             ))}

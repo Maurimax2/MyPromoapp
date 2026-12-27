@@ -87,7 +87,7 @@ export default async function Profile() {
     <>
       <div className="scroll st-flow">
         <LevelUp level={level} toNext={toNext} />
-        {/* ================= the green head: you ================= */}
+        {/* ================= the head: you ================= */}
         <header className="me2-head r1">
           {/* A classmate, by name or number — first on the screen, where it
               is looked for, not under the badges. */}
@@ -95,8 +95,8 @@ export default async function Profile() {
           <div className="me-hero">
           <span className="me-ring">
             <svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true">
-              <circle cx="56" cy="56" r="48" fill="none" stroke="rgba(255,255,255,.16)" strokeWidth="6" />
-              <circle className="me-ring-go" cx="56" cy="56" r="48" fill="none" stroke="#D9E8B8" strokeWidth="6"
+              <circle cx="56" cy="56" r="48" fill="none" stroke="var(--line)" strokeWidth="6" />
+              <circle className="me-ring-go" cx="56" cy="56" r="48" fill="none" stroke="var(--press)" strokeWidth="6"
                 strokeLinecap="round" strokeDasharray="301.6"
                 strokeDashoffset={String(301.6 * (1 - ((score % STEP) / STEP)))} />
             </svg>
@@ -113,7 +113,7 @@ export default async function Profile() {
           </div>
         </header>
 
-        {/* ================= the sheet, pulled up into the head ================= */}
+        {/* ================= under it ================= */}
         <div className="me2-sheet r2">
 
         {me.status !== 'approved' && (

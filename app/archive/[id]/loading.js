@@ -11,7 +11,7 @@
 export default function Loading() {
   return (
     <div className="sj">
-      <div className="sj-hero" style={{ '--sj-bg': '#2A5B3E' }}>
+      <div className="sj-hero">
         <div className="sj-hero-top">
           <span className="sj-back" />
         </div>

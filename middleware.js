@@ -179,7 +179,7 @@ export async function middleware(request) {
 export const config = {
   matcher: [
     {
-      source: '/((?!api/|_next/static|_next/image|pdfjs|anatomy/|planches/|tesseract|tessdata|favicon.ico|manifest.webmanifest|sw.js|robots.txt|.*\\.(?:png|jpg|jpeg|webp|gif|svg|ico|apk|exe|glb|gltf|bin|json|wasm|js|mjs|map|txt|ttf|otf|woff|woff2|bcmap|pfb|gz|pdf|mp3|mp4|webm)$).*)',
+      source: '/((?!api/|_next/static|_next/image|pdfjs|anatomy/|anatomie3d/|planches/|tesseract|tessdata|favicon.ico|manifest.webmanifest|sw.js|robots.txt|.*\\.(?:png|jpg|jpeg|webp|gif|svg|ico|apk|exe|glb|gltf|bin|json|wasm|js|mjs|map|txt|ttf|otf|woff|woff2|bcmap|pfb|gz|pdf|mp3|mp4|webm)$).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },

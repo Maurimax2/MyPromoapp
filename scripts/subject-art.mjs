@@ -67,7 +67,7 @@ draw('morula', { z: ['#FFF5F0', '#FAD9D3'], a: ['#FFE1D2', '#F29A86', '#C75B58']
 const rung = [[9, '#E8693D'], [16, '#2E9AD0'], [26, '#3DB98A'], [33, '#E9B02E'], [40, '#E8693D'], [50, '#2E9AD0'], [56, '#3DB98A']];
 const hx = (y) => 32 + 15 * Math.cos((y - 4) / 56 * Math.PI * 2.4);
 const strand = (s) => Array.from({ length: 57 }, (_, i) => `${i ? 'L' : 'M'}${(32 + s * (hx(4 + i) - 32)).toFixed(1)} ${4 + i}`).join('');
-draw('dna', { a: ['#A77BF0', '#5A2FB5'], b: ['#D9C2FF', '#8D5FDC'] }, `<g transform="rotate(18 32 32) translate(32 32) scale(.92) translate(-32 -32)">
+draw('dna', { a: ['#62A9DE', '#1F5F96'], b: ['#CFE6F7', '#3F8AC6'] }, `<g transform="rotate(18 32 32) translate(32 32) scale(.92) translate(-32 -32)">
   ${line(strand(-1), '@b', 5.4)}
   ${rung.map(([y, c]) => line(`M${hx(y).toFixed(1)} ${y}H${(64 - hx(y)).toFixed(1)}`, c, 3.2)).join('')}
   ${line(strand(1), '@a', 5.4)}</g>`);
@@ -106,7 +106,7 @@ draw('brain', { a: ['#FFD0D6', '#DB7C95'], b: ['#E88FA4', '#A94A6C'] }, `
   ${line('M16 11c2 4 6 5 9 3M8 23c5-2 10 0 11 5M8 39c4 1 8-1 9-5M22 47c-1-4 2-8 6-8M30 6c-2 5 1 9 5 9M49 13c-5 0-8 3-8 7M58 27c-5-2-10 0-12 4M37 46c-3-4-2-9 2-11M27 24c5-2 9 1 10 5M52 42c-3-1-5-3-5-6', '#B55173', 2.4)}
   ${glint('M20.500 10.500c1-1.800 2.800-2.600 5-2.500', 2.4, 0.85)}`);
 
-draw('mind', { a: ['#B58BF0', '#5A2FB5'], b: ['#FFE08A', '#F2A11D'] }, `
+draw('mind', { a: ['#62C3BE', '#1F5F96'], b: ['#FFE08A', '#F2A11D'] }, `
   <path d="M30 4C16 4 6 14 6 27c0 8 4 13 8 17v16h23v-9h7c4 0 6-2 6-6v-8h5c2 0 2.600-1.500 1.700-3L51 24C49 12 41 4 30 4z" fill="@a"/>
   ${line('M29 28a3.500 3.500 0 1 1 3.500-3.500 8 8 0 1 1-8-8 12.500 12.500 0 0 1 12.500 12.500', '@b', 3.6)}${glint('M11 24c.8-5 3.500-9 7.500-11.500', 2.6)}`);
 
@@ -216,9 +216,9 @@ draw('people', { a: ['#A5D9C4', '#5FB191'], b: ['#36AD80', '#0F5A43'] }, `
 draw('briefcase', { a: ['#D9A15A', '#8A5420'], b: ['#B87B38', '#6B3D12'] }, `
   ${line('M22 18v-5a5 5 0 0 1 5-5h10a5 5 0 0 1 5 5v5', '#6B3D12', 4.600)}<rect x="3" y="17" width="58" height="41" rx="8" fill="@b"/><path d="M3 25a8 8 0 0 1 8-8h42a8 8 0 0 1 8 8v7c-8 5-18 7-29 7S11 37 3 32z" fill="@a"/><rect x="26" y="33" width="12" height="10" rx="3" fill="#FFE08A"/>${glint('M10 21.500h12', 2.2)}`);
 
-draw('scales', { a: ['#FFE08A', '#D9971C'], b: ['#8C8CD6', '#3D3D86'] }, `
-  <rect x="17" y="55" width="30" height="6" rx="3" fill="@b"/><path d="M29.500 8h5v48h-5z" fill="@b"/><circle cx="32" cy="8" r="5" fill="@a"/>${line('M9 15c9 0 14-3 23-3s14 3 23 3', '#3D3D86', 4)}
-  ${line('M12 16 4 37M12 16l8 21M52 16l-8 21M52 16l8 21', '#8C8CB8', 1.8)}<path d="M2 36h20c0 7-4 11-10 11S2 43 2 36z" fill="@a"/><path d="M42 36h20c0 7-4 11-10 11s-10-4-10-11z" fill="@a"/>`);
+draw('scales', { a: ['#FFE08A', '#D9971C'], b: ['#86A9D2', '#2C4F7C'] }, `
+  <rect x="17" y="55" width="30" height="6" rx="3" fill="@b"/><path d="M29.500 8h5v48h-5z" fill="@b"/><circle cx="32" cy="8" r="5" fill="@a"/>${line('M9 15c9 0 14-3 23-3s14 3 23 3', '#2C4F7C', 4)}
+  ${line('M12 16 4 37M12 16l8 21M52 16l-8 21M52 16l8 21', '#7F9CBD', 1.8)}<path d="M2 36h20c0 7-4 11-10 11S2 43 2 36z" fill="@a"/><path d="M42 36h20c0 7-4 11-10 11s-10-4-10-11z" fill="@a"/>`);
 
 // ---------------------------------------------------------------- the bench
 draw('flask', { g: ['#FFFFFF', '#CFE3EC'], l: ['#FFC06A', '#E0661A'] }, `

@@ -17,7 +17,7 @@ import {
   layOut, dayKey, daysLeft, hhmm, hrefOf,
 } from '@/lib/plan-core';
 
-const COLOURS = ['#2A5B3E', '#C9762F', '#4E9A6B', '#2F5BD0', '#7A2B8C', '#B8521A', '#1C7457', '#8A6A14', '#2E5A7A'];
+const COLOURS = ['#2A5B3E', '#C9762F', '#4E9A6B', '#2F5BD0', '#9A2F55', '#B8521A', '#1C7457', '#8A6A14', '#2E5A7A'];
 const KIND = { learn: 'ادرس المحاضرة', qcm: 'أسئلة المحاضرة', review: 'جولة ثانية من الأسئلة', exam: 'امتحان تجريبي', custom: 'مراجعة' };
 const LENGTHS = [25, 45, 60, 90];
 
@@ -96,7 +96,7 @@ export default function Planner({ subjects, saved }) {
           <p>{t('يصنعه لك الذكاء الاصطناعي حسب وقتك ومستواك، لتدرس كل شيء قبل الامتحان.')}</p>
           <span className="pn-count">{t('{left} على الامتحانات', { left: daysWord(t, daysLeft()) })}</span>
         </div>
-        <button className="pn-cta light" onClick={() => setView('ask')}>{t('ابدأ')}</button>
+        <button className="pn-cta" onClick={() => setView('ask')}>{t('ابدأ')}</button>
       </div>
     );
   }

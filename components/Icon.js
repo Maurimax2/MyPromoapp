@@ -19,7 +19,7 @@ import {
   Microphone, MicrophoneSlash, Microscope, Minus, Notebook, Palette, PaperPlaneTilt, Person, Plus, Prohibit, ShareNetwork, ShieldCheck, SignOut, Sparkle, SpeakerHigh, Sword,
   Megaphone, Moon, Sun, Translate, Trash, Trophy, User, UserCheck, UserPlus, UsersThree, VideoCamera, VideoCameraSlash, Warning, X, XCircle,
   Stack, Target, Images, Play, Pause, Tag, Bone, Brain, Ear, Tooth, Hand, Heartbeat, Drop, Skull, Knife, ArrowsLeftRight,
-  Highlighter, PenNib, Eraser, NoteBlank, SquaresFour, ArrowUUpLeft,
+  Highlighter, PenNib, Eraser, NoteBlank, SquaresFour, ArrowUUpLeft, AppleLogo,
 } from '@phosphor-icons/react/dist/ssr';
 
 const ICONS = {
@@ -37,7 +37,7 @@ const ICONS = {
   pin: MapPin, eye: Eye, eyeOff: EyeSlash, download: DownloadSimple, moon: Moon, sun: Sun, video: VideoCamera,
   award: Trophy, swords: Sword, calendar: CalendarDots, flame: Fire, crown: Crown, lock: LockSimple,
   sparkle: Sparkle, bulb: Lightbulb, external: ArrowSquareOut, again: ArrowCounterClockwise, bolt: Lightning, share: ShareNetwork,
-  google: GoogleLogo, mic: Microphone, micOff: MicrophoneSlash, camOff: VideoCameraSlash, speaker: SpeakerHigh,
+  google: GoogleLogo, apple: AppleLogo, mic: Microphone, micOff: MicrophoneSlash, camOff: VideoCameraSlash, speaker: SpeakerHigh,
   // An answer marked: the circled forms, filled, so right and wrong read at a glance.
   right: CheckCircle, wrong: XCircle,
   friends: UsersThree, addFriend: UserPlus, friend: UserCheck, news: Megaphone,

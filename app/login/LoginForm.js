@@ -1,6 +1,6 @@
 'use client';
 
-// The front door: a password, a new account, Google on the website — and,
+// The front door: a password, a new account, Google (and Apple on an iPhone) — and,
 // for a forgotten password, a request that staff answer with a temporary one
 // on WhatsApp (the emailed link never worked from a phone; see askReset).
 //
@@ -17,6 +17,7 @@ import { PROMOS, badgeOf } from '@/lib/data-core';
 import { meantEmail, passwordTries, refused } from '@/lib/sign-in';
 import { isFirstYear, normaliseUsername } from '@/lib/identity';
 import { useT, LangSwitch } from '@/components/Lang';
+import { nativeProviders, signInNative } from '@/lib/socialSignIn';
 
 export default function LoginForm({ years = PROMOS }) {
   const t = useT();
@@ -33,13 +34,17 @@ export default function LoginForm({ years = PROMOS }) {
   const [promo, setPromo] = useState('');
   const [state, setState] = useState('idle');   // idle | busy | sent | error
   const [error, setError] = useState('');
-  // Google refuses to sign in inside an app's own web view, so the button
-  // shows on the website only until the app has its own Google sign-in.
+  // Google refuses to sign in inside an app's own web view: on the website the
+  // button goes through Google's page, in a phone app built with the plugin
+  // through the phone's own account picker (lib/socialSignIn.js).
   const [web, setWeb] = useState(false);
+  // Inside a phone app built with its own sign-in: Google, and Apple on iOS.
+  const [natives, setNatives] = useState([]);
   // Neither the phone app nor the laptop app can show Google's sign-in: Google
   // refuses to run inside an embedded window.
   useEffect(() => {
     setWeb(!window.Capacitor?.isNativePlatform?.() && !/MyPromoDesktop/.test(navigator.userAgent));
+    setNatives(nativeProviders());
   }, []);
 
   const chosen = years.find((y) => y.id === promo);
@@ -130,6 +135,21 @@ export default function LoginForm({ years = PROMOS }) {
       setError(/not enabled|unsupported provider/i.test(error.message)
         ? t('الدخول بحساب Google غير مفعّل بعد — استعمل البريد')
         : t(authMessage(error)));
+      setState('error');
+    }
+  };
+
+  // The phone's own sheet, then the same way out as a password.
+  const native = (provider) => async () => {
+    setState('busy'); setError('');
+    try {
+      const done = await signInNative(provider);
+      if (done === 'cancelled') { setState('idle'); return; }
+      window.location.href = afterSignIn();
+    } catch (e) {
+      setError(/not enabled|unsupported provider|provider is not/i.test(e?.message || '')
+        ? t('الدخول بهذه الطريقة غير مفعّل بعد — استعمل البريد')
+        : t('تعذّر الدخول'));
       setState('error');
     }
   };
@@ -339,11 +359,17 @@ export default function LoginForm({ years = PROMOS }) {
         )}
       </form>
 
-      {web && how !== 'link' && how !== 'renew' && (
+      {(web || natives.length > 0) && how !== 'link' && how !== 'renew' && (
         <>
           <div className="login-or"><span>{t('أو')}</span></div>
-          <button type="button" className="login-google" onClick={google} disabled={state === 'busy'}>
-            <Icon name="google" size={20} weight="bold" />{' '}{t('المتابعة بحساب Google')}</button>
+          {natives.includes('apple') && (
+            <button type="button" className="login-google login-apple" onClick={native('apple')} disabled={state === 'busy'}>
+              <Icon name="apple" size={20} weight="fill" />{' '}{t('المتابعة بحساب Apple')}</button>
+          )}
+          {(web || natives.includes('google')) && (
+            <button type="button" className="login-google" onClick={web ? google : native('google')} disabled={state === 'busy'}>
+              <Icon name="google" size={20} weight="bold" />{' '}{t('المتابعة بحساب Google')}</button>
+          )}
         </>
       )}
 

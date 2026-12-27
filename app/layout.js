@@ -41,7 +41,7 @@ export const viewport = {
   // page zoomed after the keyboard closes. Together with the 16px fields in
   // globals.css this keeps the screen where it was.
   maximumScale: 1,
-  themeColor: '#0F4A3B',
+  themeColor: '#FFFFFF',
   // The app draws its own bar along the bottom; on a notched phone it has to
   // reach the edge of the glass rather than stopping above it.
   viewportFit: 'cover',

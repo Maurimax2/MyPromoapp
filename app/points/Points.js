@@ -53,7 +53,7 @@ export default function Points({ total, rank, rows, badges, board, meId, mine = 
 
   return (
     <div className="scroll">
-      {/* ================= the green head: where you stand ================= */}
+      {/* ================= the head: where you stand ================= */}
       <header className="rk-head r1">
         <div className="rk-title"><b>{t('الترتيب')}</b></div>
         {line && <div className="rk-line">{line}</div>}
@@ -101,7 +101,7 @@ export default function Points({ total, rank, rows, badges, board, meId, mine = 
         )}
       </header>
 
-      {/* ================= the sheet, pulled up into the head ================= */}
+      {/* ================= under it ================= */}
       <div className="rk-sheet r2">
         {tab === 'me' ? (
           <>

@@ -19,6 +19,7 @@ import { inProgram } from '@/lib/data-core';
 import { eveningMessage, firstName, dayAfter } from '@/lib/evening';
 import { planSubjects } from '@/lib/plan';
 import { layOut } from '@/lib/plan-core';
+import { notifyMany } from '@/lib/notify';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -29,9 +30,11 @@ export async function GET(request) {
   if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) {
     return NextResponse.json({ error: 'no' }, { status: 401 });
   }
-  if (!pushReady()) return NextResponse.json({ sent: 0, why: 'push is not configured' });
-
   const db = supabaseAdmin();
+  // Pro first: the bell is written even where no phone can be woken.
+  const pro = await proEnding(db).catch((e) => ({ error: e.message }));
+  if (!pushReady()) return NextResponse.json({ sent: 0, pro, why: 'push is not configured' });
+
   const today = dayOf();
   const saturday = new Date(`${today}T12:00:00Z`).getUTCDay() === 6;
 
@@ -107,7 +110,7 @@ export async function GET(request) {
   }
 
   const chosen = [...told.keys()];
-  if (!chosen.length) return NextResponse.json({ sent: 0 });
+  if (!chosen.length) return NextResponse.json({ sent: 0, pro });
 
   // Written down before sending: a job that runs twice sends once.
   for (let i = 0; i < chosen.length; i += 500) {
@@ -115,7 +118,7 @@ export async function GET(request) {
   }
 
   const { sent } = await pushEach(told);
-  return NextResponse.json({ sent, people: chosen.length });
+  return NextResponse.json({ sent, people: chosen.length, pro });
 }
 
 /** Today's and tomorrow's lectures, each with the file it opens when known. */
@@ -159,4 +162,39 @@ async function plansOf(db, ids) {
     for (const r of rows || []) if (r.answers?.free) out.set(r.user_id, { ...r, pro: paid.has(r.user_id) });
   }
   return out;
+}
+
+/**
+ * Pro is paid by the month with no renewal (lib/pro.js), so it used to stop
+ * without a word. Rides on this job rather than a schedule of its own (Vercel's
+ * free plan): told once about three days before — the window is a little over
+ * a day, because the scheduler may fire any time within the hour — and once on
+ * the day it ended. Not told: whoever already sent a receipt, or was told in
+ * the last five days.
+ */
+async function proEnding(db) {
+  const now = Date.now();
+  const H = 3600000;
+  const at = (ms) => new Date(ms).toISOString();
+  const [{ data: ending }, { data: ended }] = await Promise.all([
+    db.from('pro').select('user_id, until').gt('until', at(now + 47 * H)).lte('until', at(now + 73 * H)),
+    db.from('pro').select('user_id, until').gt('until', at(now - 25 * H)).lte('until', at(now)),
+  ]);
+  const ids = [...(ending || []), ...(ended || [])].map((r) => r.user_id);
+  if (!ids.length) return { ending: 0, ended: 0 };
+  const [{ data: told }, { data: waiting }] = await Promise.all([
+    db.from('notifications').select('person, kind').in('person', ids)
+      .in('kind', ['pro_ending', 'pro_ended']).gt('created_at', at(now - 5 * 24 * H)),
+    db.from('pro_requests').select('user_id').in('user_id', ids).eq('status', 'pending'),
+  ]);
+  const skip = (kind) => new Set([
+    ...(told || []).filter((n) => n.kind === kind).map((n) => n.person),
+    ...(waiting || []).map((r) => r.user_id),
+  ]);
+  const soon = (ending || []).filter((r) => !skip('pro_ending').has(r.user_id));
+  const over = (ended || []).filter((r) => !skip('pro_ended').has(r.user_id)).map((r) => r.user_id);
+  // Each their own date, so one call each; a handful a day at most.
+  for (const r of soon) await notifyMany([r.user_id], { kind: 'pro_ending', body: r.until, link: '/pro' });
+  if (over.length) await notifyMany(over, { kind: 'pro_ended', link: '/pro' });
+  return { ending: soon.length, ended: over.length };
 }

@@ -2,11 +2,11 @@
 
 // الرئيسية.
 //
-// The look of the Pro page (owner, 2026-12-03: «I would prefer to have this
-// consistent throughout the whole app»; the home «needs to have everything»,
-// the schedule first): a deep green head with how long is left and today's
-// schedule on a white card, then the histology lab and Anatomie 3D, the eight
-// tools as drawn objects, the student's subjects, and what the promo says.
+// White or black, green only where something is pressed (owner, 2026-12-26: no
+// green head, no purple; 3D anatomy is «what you want everyone to use at all
+// time»). How long is left, Anatomie 3D large, the histology lab or the teeth,
+// the next lectures, the exam programme, the QCM; then the other tools, the
+// student's subjects and what the promo says.
 
 import { useEffect, useRef, useState } from 'react';
 import Link from '@/components/Link';
@@ -23,7 +23,6 @@ import Today from './Today';
 import PushAsk from './PushAsk';
 import SubjectBanner from '@/components/SubjectBanner';
 import ProArt from '@/components/ProArt';
-import ThemeToggle from '@/components/ThemeToggle';
 import { useT } from '@/components/Lang';
 import { daysWord } from '@/lib/i18n';
 
@@ -59,6 +58,9 @@ function DaysLeft({ left }) {
     </>
   );
 }
+
+/** The little crown on what is paid. */
+export const ProTag = () => <u className="ho-pro"><Icon name="crown" size={12} />Pro</u>;
 
 export default function Home({ me, posts, subjects, mySubjects = [],
                                promos = [], unseen = 0, every = false,
@@ -166,7 +168,6 @@ export default function Home({ me, posts, subjects, mySubjects = [],
   const year = me.promo && (promos.find((p) => p.id === me.promo)?.name || me.promo.toUpperCase());
 
   const tools = [
-    ['/quiz', 'qcm', 'QCM'],
     features && ['/cards', 'cartes', 'Flashcards', 0, 'new'],
     features && ['/examen', 'examen', t('امتحان تجريبي'), 0, 'pro'],
     ['/review', 'cours', t('المراجعة'), due],
@@ -179,52 +180,56 @@ export default function Home({ me, posts, subjects, mySubjects = [],
   return (
     <>
       <div className="scroll flow h-flow">
-        {/* ================= the green head: how long is left, and today ================= */}
-        <header className="hh r1">
-          <div className="hh-bar">
-            <Link href="/profile" className="hh-me" style={{ background: faceOf(me.id) }} aria-label={t('أنا')}>
-              {initials(me.name)}
-            </Link>
-            <Link href="/study" className="hh-find">
-              <Icon name="search" size={18} /><span>{t('ابحث في موادك')}</span>
-            </Link>
-            <ThemeToggle className="hh-bell" />
-            <Link href="/notifications" className="hh-bell"
+        <header className="ho r1">
+          <div className="ho-bar">
+            <b dir="ltr">MyPromo</b>
+            <Link href="/study" className="ho-ic" aria-label={t('ابحث في موادك')}><Icon name="search" size={23} /></Link>
+            <Link href="/notifications" className="ho-ic"
                   aria-label={t('الإشعارات{v0}', {
                     v0: unseen ? t(' — {unseen} جديدة', { unseen }) : ''
                   })}>
-              <Icon name="bell" size={21} />
+              <Icon name="bell" size={23} />
               {unseen > 0 && <i />}
             </Link>
           </div>
-          <div className="hh-now">
+          <div className="ho-now">
             <h1>{examIn > 0 ? <DaysLeft left={examIn} /> : t('ماذا تراجع اليوم؟')}</h1>
             {streak > 0 && (
-              <span className="hh-streak"><Flame streak={streak} size={16} />{daysWord(t, streak)}</span>
+              <span className="ho-streak"><Flame streak={streak} size={16} />{daysWord(t, streak)}</span>
             )}
           </div>
+
+          {features && (
+            <section className="ho-ana" dir="ltr" data-img={features.img}>
+              <img src={`/home/${features.img}.webp`} alt="" />
+              <Link href={features.ana[0].href} className="ho-ana-all" aria-label="Anatomie 3D" />
+              <h2>Anatomie<br />3D</h2>
+              <p>Tourne, ouvre,<br />dissèque.</p>
+              <span className="ho-play" aria-hidden="true"><Icon name="play" size={15} />Explorer</span>
+              <nav>{features.ana.map((s) => <Link key={s.href} href={s.href}><span>{s.name}</span></Link>)}</nav>
+            </section>
+          )}
+          {features?.lab && (
+            <Link href={features.lab} className="ho-card ho-histo" dir="ltr">
+              <img src="/home/cellule.webp" alt="" />
+              <ProTag /><b>Laboratoire d’histologie</b><s>Les tissus en 3D, jusqu’à la cellule</s>
+            </Link>
+          )}
+          {features?.dents && (
+            <Link href={features.dents} className="ho-card ho-dents" dir="ltr">
+              <img src="/home/dentaire.webp" alt="" />
+              <b>Anatomie dentaire</b><s>Chaque dent en 3D</s>
+            </Link>
+          )}
+
           <Today next={next} now={now} />
+          <Link href="/quiz" className="ho-qcm">
+            <span><b>{t('أسئلة QCM')}</b><s>{t('مع التصحيح والشرح')}</s></span>
+            <Icon name="chev" size={20} />
+          </Link>
         </header>
 
-        {/* ===== the lab and Anatomie 3D (PCEM1, PCEM2), the tools, then موادك ===== */}
         <section className="hh-sheet r2">
-          {features && (
-            <div className="hh-two">
-              {features.lab && (
-                <Link href={features.lab.href} className="hh-big hh-lab">
-                  <u className="hh-tag pro">Pro</u>
-                  {/* Each year its own: the tissues in first year, the organs in second. */}
-                  <img src={`/histo/thumbs/${features.lab.img}.webp`} alt="" />
-                  <b dir="ltr">Laboratoire d’histologie</b>
-                </Link>
-              )}
-              {/* …and the part of the body it is being taught. */}
-              <Link href={features.ana.href} className="hh-big hh-ana">
-                <img src={`/home/ana-${features.ana.img}.webp`} alt="" />
-                <b dir="ltr">{features.ana.name}</b>
-              </Link>
-            </div>
-          )}
           <nav className="hh-tools" aria-label={t('أدوات')}>
             {tools.map(([href, art, label, n, tag]) => (
               <Link key={href} href={href}>

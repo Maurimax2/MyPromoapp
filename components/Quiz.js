@@ -45,7 +45,7 @@ const SCORE = 339.3;   // 2πr, r = 54
 const clockOf = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 // Colours that are already the app's, falling in the result of a perfect run.
-const CONFETTI = ['#2A5B3E', '#E08A5E', '#8A6A14', '#14555F', '#A8502A', '#3F7A57', '#D9B44A'];
+const CONFETTI = ['#2A5B3E', '#4FC496', '#8A6A14', '#14555F', '#A8502A', '#3F7A57', '#D9B44A'];
 
 export default function Quiz({
   questions, moduleId, moduleName, source, onFinish,
@@ -178,7 +178,7 @@ export default function Quiz({
   if (done) {
     const pct = Math.round((score / questions.length) * 100);
     const missed = questions.length - score;
-    const ink = pct >= 75 ? 'var(--olive)' : pct >= 50 ? '#8A6A14' : 'var(--clay)';
+    const ink = pct >= 75 ? 'var(--olive)' : pct >= 50 ? 'var(--ink)' : 'var(--wrong)';
     // Three stars for a strong run, none for a run that got nothing.
     const stars = pct >= 90 ? 3 : pct >= 60 ? 2 : pct > 0 ? 1 : 0;
     return (

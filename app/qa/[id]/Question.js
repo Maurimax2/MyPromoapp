@@ -11,7 +11,7 @@ import { ago } from '@/lib/i18n';
 
 const name = (p) => p?.full_name || p?.email?.split('@')[0] || 'طالب';
 // The same face as on the post in the feed (components/Post.js).
-const FACES = ['#2A5B3E', '#A8502A', '#14555F', '#8A6A14', '#4B5B3A', '#6B4A3A', '#5B3A6B', '#2F5560'];
+const FACES = ['#2A5B3E', '#A8502A', '#14555F', '#8A6A14', '#4B5B3A', '#6B4A3A', '#2F4A6B', '#2F5560'];
 const faceOf = (id = '') => {
   let n = 0;
   for (let i = 0; i < id.length; i += 1) n = (n * 31 + id.charCodeAt(i)) % 997;

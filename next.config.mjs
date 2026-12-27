@@ -1,7 +1,20 @@
+import { fileURLToPath } from 'node:url';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // A second copy beside a running one (a phone test) builds elsewhere.
   distDir: process.env.NEXT_DIST || '.next',
+
+  // React's own fix for pages drawn twice (scripts/react-replay-fix.cjs).
+  webpack(config, { isServer, dev }) {
+    if (!isServer && !dev) {
+      config.module.rules.push({
+        test: /react-dom-client\.production\.js$/,
+        use: fileURLToPath(new URL('./scripts/react-replay-fix.cjs', import.meta.url)),
+      });
+    }
+    return config;
+  },
 
   // pdf.js loads its own worker by a runtime import. Bundled into the server
   // build that import resolves to a chunk that does not exist, and reading a
@@ -51,6 +64,14 @@ const nextConfig = {
   // then a week of showing the old copy while it refreshes in the background.
   async headers() {
     return [{
+      // The new 3D subjects: about 20 MB each, loaded one chapter at a time.
+      // The pieces are kept a month; the page that names them, five minutes.
+      source: '/anatomie3d/:path*',
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=2592000' }],
+    }, {
+      source: '/anatomie3d/:sujet/index.html',
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=300, stale-while-revalidate=86400' }],
+    }, {
       source: '/anatomy/:path*',
       headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
     }, {

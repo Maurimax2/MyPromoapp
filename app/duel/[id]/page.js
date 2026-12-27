@@ -219,7 +219,7 @@ export default async function DuelPage({ params }) {
               {Array.from({ length: 18 }, (_, n) => (
                 <i key={n} style={{
                   left: `${(n * 37) % 100}%`,
-                  background: ['#9FD0B0', '#E08A5E', '#D9B44A', '#F3F1E9', '#3F7A57'][n % 5],
+                  background: ['#9FD0B0', '#4FC496', '#D9B44A', '#F3F1E9', '#3F7A57'][n % 5],
                   animationDelay: `${(n % 6) * 0.35}s`, animationDuration: `${2.6 + (n % 5) * 0.3}s`,
                   borderRadius: n % 3 === 0 ? '50%' : 2, width: 7 + (n % 3) * 2, height: n % 3 === 0 ? 8 : 12,
                 }} />

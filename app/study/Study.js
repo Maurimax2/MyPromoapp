@@ -4,16 +4,15 @@
 //
 // The four things you do with the material, then the material itself: every
 // year, both semesters, every subject — each as its banner, the same one it
-// wears on الرئيسية (design/v2-screens.html, approved 2026-10).
+// wears on الرئيسية.
 //
 // Only two of the tools ever carry a number, because only two can be waiting
-// on you: a duel somebody sent, and questions that have come due. Both are
-// clay while they are, and plain the rest of the time.
+// on you: a duel somebody sent, and questions that have come due.
 
 import { useEffect, useState } from 'react';
 import Link from '@/components/Link';
 import Icon from '@/components/Icon';
-import { badgeOf, inProgram, isTunisian, PROGRAM_COOKIE } from '@/lib/data-core';
+import { inProgram, isTunisian, PROGRAM_COOKIE } from '@/lib/data-core';
 import ProArt from '@/components/ProArt';
 import SubjectBanner from '@/components/SubjectBanner';
 import { dueCount } from '@/lib/review';
@@ -91,8 +90,7 @@ export default function Study({ promos, modules: all, mine, waiting = 0, program
 
         <div className="st-years">
           {promos.map((p) => (
-            <button key={p.id} onClick={() => choose(p.id)} data-on={promo === p.id}
-              style={promo === p.id ? { background: badgeOf(p), borderColor: badgeOf(p) } : undefined}>
+            <button key={p.id} onClick={() => choose(p.id)} data-on={promo === p.id}>
               {p.name}
             </button>
           ))}
@@ -103,17 +101,17 @@ export default function Study({ promos, modules: all, mine, waiting = 0, program
         {/* ---------- the four tools: compact, so the subjects come up the screen ---------- */}
         <div className="st-tools2 r2">
           <Link href="/quiz" className="st-t2">
-            <ProArt name="qcm" size={34} /><b>QCM</b>
+            <ProArt name="qcm" size={40} /><b>QCM</b>
           </Link>
           <Link href="/duel" className="st-t2">
-            <ProArt name="duel" size={34} /><b>{t('التحدّي')}</b>
+            <ProArt name="duel" size={40} /><b>{t('التحدّي')}</b>
             {waiting > 0 && <i className="st-t2-n">{waiting}</i>}
           </Link>
           <Link href="/notes" className="st-t2">
-            <ProArt name="notes" size={34} /><b>{t('الملخصات')}</b>
+            <ProArt name="notes" size={40} /><b>{t('الملخصات')}</b>
           </Link>
           <Link href="/review" className="st-t2">
-            <ProArt name="cartes" size={34} /><b>{t('المراجعة')}</b>
+            <ProArt name="cartes" size={40} /><b>{t('المراجعة')}</b>
             {due > 0 && <i className="st-t2-n">{due}</i>}
           </Link>
         </div>
@@ -169,14 +167,13 @@ export default function Study({ promos, modules: all, mine, waiting = 0, program
           </div>
         )}
 
-        {/* A banner each, full width, one under the other. Nothing printed under
-            it: the banner names the subject. Always a link — a count worked
+        {/* A card each, two by two. Nothing printed under it: the card names
+            the subject, and the line above says the year and the semester. Always a link — a count worked
             out from another query never decides whether content opens. */}
         {modules.length > 0 && (
           <div className="st-banners" key={`${promo}-${sem}`}>
-            {modules.map((m, i) => (
-              <SubjectBanner key={m.id} subject={m} href={`/archive/${m.id}`} size="wide" index={i}
-                             tag={[chosen?.name, m.semester, isTunisian(m) && t('تونس')].filter(Boolean).join(' · ')} />
+            {modules.map((m) => (
+              <SubjectBanner key={m.id} subject={m} href={`/archive/${m.id}`} tag={isTunisian(m) ? t('تونس') : undefined} />
             ))}
           </div>
         )}
