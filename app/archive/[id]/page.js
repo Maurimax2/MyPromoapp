@@ -68,7 +68,7 @@ export default async function Module({ params, searchParams }) {
     ? [
       ...atlasOf(m.promo, m.semester, lectures),
       ...(dentalReader ? atlasOf(DENTAL_LESSON.promo, DENTAL_LESSON.semester, []) : []),
-    ].map((c) => ({ title: c.title, lessons: c.lessons.map((l) => ({ ...l, img: thumbOf(l) })) }))
+    ].map((c) => ({ title: c.title, lessons: c.lessons.map((l) => ({ ...l, img: l.img || thumbOf(l) })) }))
     : [];
   const lessonsOf = new Map();
   for (const l of atlas.flatMap((c) => c.lessons)) {

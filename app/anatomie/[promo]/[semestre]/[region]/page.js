@@ -7,6 +7,7 @@ import { subjectsOf } from '@/lib/catalogue';
 import { CREDIT, bundleOf } from '@/lib/anatomy/bundles';
 import { regionOf } from '@/lib/anatomy/curriculum';
 import { lessonOf, isAnatomySubject } from '@/lib/anatomy/lessons';
+import { newHrefOf } from '@/lib/anatomy/chapters3d';
 import { PLANCHES } from '@/lib/anatomy/planches';
 
 // One lesson of anatomy: the part of the body a lecture is about, in 3D, with
@@ -36,6 +37,9 @@ export default async function LessonPage({ params, searchParams }) {
   if (!me) redirect('/login');
 
   const { promo, semestre, region: id } = await params;
+  // Old links to a lesson the new 3D has open it there.
+  const moved = newHrefOf(id);
+  if (moved) redirect(moved);
   const q = (await searchParams) || {};
   const lesson = lessonOf(promo, semestre, id);
   const semester = lesson?.semester || String(semestre).toUpperCase().replace(/^S?/, 'S');

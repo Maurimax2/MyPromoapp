@@ -24,7 +24,7 @@ export default async function BodyPage({ searchParams }) {
   const program = p && {
     parts: p.parts,
     lessons: atlasOf(p.promo, p.semester).map((c) => ({
-      title: c.title, lessons: c.lessons.map((l) => ({ href: l.href, title: l.title, img: thumbOf(l) })),
+      title: c.title, lessons: c.lessons.map((l) => ({ href: l.href, title: l.title, img: l.img || thumbOf(l) })),
     })),
   };
 

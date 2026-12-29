@@ -14,7 +14,7 @@ import { setTheme, themeNow } from '@/components/ThemeToggle';
 
 const dayKey = () => new Date().toISOString().slice(0, 10);
 
-export default function Anatomy3D({ first, all, me, pro, gives }) {
+export default function Anatomy3D({ first, all, chapter = null, me, pro, gives }) {
   const [ready, setReady] = useState(false);
   const [{ id, title }, setSubject] = useState(first);
   const goBack = useBack('/feed');
@@ -27,6 +27,8 @@ export default function Anatomy3D({ first, all, me, pro, gives }) {
     let answered = null;
     window.MyPromoTrain = {
       premium: pro,
+      // Opened from a lecture: straight at its chapter, not at the list.
+      chapter,
       free: [10, 3],
       // What the small Pro window lists; the price is on /pro.
       gives,
@@ -38,6 +40,7 @@ export default function Anatomy3D({ first, all, me, pro, gives }) {
       go: (to) => {
         const s = all.find((x) => x.id === to);
         if (!s) return;
+        window.MyPromoTrain.chapter = null;
         window.history.replaceState(null, '', `/anatomie/3d/${s.id}`);
         setSubject(s);
       },
@@ -67,7 +70,7 @@ export default function Anatomy3D({ first, all, me, pro, gives }) {
     };
     setReady(true);
     return () => { watch.current?.disconnect(); delete window.MyPromoTrain; };
-  }, [me, pro, gives, all]);
+  }, [me, pro, gives, all, chapter]);
 
   // Dark or light chosen inside the subject is chosen for the whole app.
   const follow = (e) => {

@@ -377,7 +377,7 @@ export default function Subject({
                         {/* Each part isolated: «3D · 5 لوحات» joined as one
                             string came out reordered in Arabic. */}
                         <s className="sj-at-meta">
-                          {['3D', l.planches.length ? platesWord(t, l.planches.length) : null, l.region ? null : t('اختبار')]
+                          {(l.figures ? [`3D · ${l.figures} figures`] : ['3D', l.planches.length ? platesWord(t, l.planches.length) : null, l.region ? null : t('اختبار')])
                             .filter(Boolean).map((x) => <span key={x}>{x}</span>)}
                         </s>
                       </Link>

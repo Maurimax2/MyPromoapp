@@ -1362,3 +1362,16 @@ missing from both sources, and is not faked:
   structure's card, a prompt after a few structures that leaves by itself and
   comes less often when ignored, and one at the end of a chapter.
 - The three pages share this code: change all three the same way.
+
+## Lectures open the new 3D (owner, 2026-12-29)
+
+- **A lecture's «3D» chip and the «الأطلس» tab open the new 3D at the
+  lecture's own chapter** (`lib/anatomy/chapters3d.js`), and so does an old
+  lesson's address. The old viewer is only for what the new one does not have:
+  thorax, abdomen, the urinary and genital apparatus, the teeth, Le corps
+  entier. Check a changed pattern against every live lecture title.
+- **The new 3D never prepares a shader while the page waits for it.** The ear
+  and the eye froze phones: `lean` cuts a tissue's program down to what that
+  tissue needs, `prep` compiles beside the page, `trim` gives back the memory
+  of chapters left behind, and a lost graphics context comes back by itself.
+  A new kind of material goes through `prep` too.
