@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata = { title: 'سياسة الخصوصية — MyPromo' };
 
-const UPDATED = { ar: 'آخر تحديث: 8 أكتوبر 2026', fr: 'Dernière mise à jour : 8 octobre 2026' };
+const UPDATED = { ar: 'آخر تحديث: 30 ديسمبر 2026', fr: 'Dernière mise à jour : 30 décembre 2026' };
 
 export default async function Privacy({ searchParams }) {
   // ?lang= when the link asks for one; otherwise the language the app is in
@@ -27,7 +27,7 @@ export default async function Privacy({ searchParams }) {
             <li>Pour les étudiants de première année : votre numéro WhatsApp, uniquement pour que l&apos;équipe vérifie votre inscription.</li>
             <li>Ce que vous publiez : publications, commentaires, questions et réponses, messages, photos et fichiers PDF que vous envoyez.</li>
             <li>Votre activité d&apos;étude : réponses aux QCM, points, séries, cours consultés, défis.</li>
-            <li>Quand vous ouvrez l&apos;application et quel écran est affiché, pour que l&apos;équipe sache combien d&apos;étudiants l&apos;utilisent. Seule l&apos;équipe le voit.</li>
+            <li>Quand vous ouvrez l&apos;application, ce que vous y ouvrez (cours, QCM, chapitre 3D…) et combien de temps, pour que l&apos;équipe sache ce qui sert aux étudiants. Seule l&apos;équipe le voit, et ce détail est effacé après 60 jours. Pour les discussions privées, nous notons seulement que l&apos;écran est ouvert, jamais avec qui.</li>
             <li>Les personnes que vous bloquez et ce que vous signalez. Quand vous signalez une conversation privée, une copie des derniers messages de l&apos;autre personne est jointe au signalement pour l&apos;équipe.</li>
             <li>Un identifiant de notification de votre téléphone ou navigateur, si vous activez les notifications.</li>
           </ul>
@@ -96,7 +96,7 @@ export default async function Privacy({ searchParams }) {
           <li>لطلبة السنة الأولى: رقم واتساب، ليتحقق الفريق من تسجيلك فقط.</li>
           <li>ما تنشره: المنشورات والتعليقات والأسئلة والأجوبة والرسائل، والصور وملفات PDF التي ترفعها.</li>
           <li>نشاطك الدراسي: إجاباتك على الأسئلة، النقاط، الأيام المتتالية، المحاضرات التي فتحتها، والتحديات.</li>
-          <li>متى تفتح التطبيق وأي شاشة أمامك، ليعرف الفريق عدد من يستعمله. لا يراه إلا الفريق.</li>
+          <li>متى تفتح التطبيق، وما تفتحه فيه (محاضرة، QCM، فصل 3D…) وكم تبقى عليه، ليعرف الفريق ما ينفع الطلبة. لا يراه إلا الفريق، ويُحذف هذا التفصيل بعد 60 يومًا. أما المحادثات الخاصة فنسجّل أن الشاشة مفتوحة فقط، لا مع من.</li>
           <li>من تحظرهم وما تبلّغ عنه. حين تبلّغ عن محادثة خاصة، تُرفق بالبلاغ نسخة من آخر رسائل الطرف الآخر ليراها الفريق.</li>
           <li>معرّف الإشعارات لهاتفك أو متصفحك إن فعّلت الإشعارات.</li>
         </ul>

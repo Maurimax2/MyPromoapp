@@ -68,6 +68,7 @@ const db = {
   // activity.sql
   presence: [],
   app_opens: [],
+  activity: [],
   feedback_visits: [],
   push_prefs: [],
   push_log: [],
@@ -636,6 +637,23 @@ createServer(async (req, res) => {
 
   // ---- PostgREST --------------------------------------------------------
   if (!path.startsWith('/rest/v1/')) return send(res, 404, { message: 'not found' });
+
+  // activity-detail.sql
+  if (path.startsWith('/rest/v1/rpc/saw')) {
+    const { here = {}, trail = [] } = await body(req);
+    const me = db.profiles.find((p) => p.id === whoIs(req).id);
+    if (me) {
+      const ago = (s) => new Date(Date.now() - s * 1000).toISOString();
+      let row = db.presence.find((p) => p.person === me.id);
+      if (!row) db.presence.push(row = { person: me.id, platform: 'web', first_seen: ago(0), opens: 0 });
+      Object.assign(row, { promo: me.promo, screen: here.s, ref: here.r, note: here.n, since: ago(here.t || 0), away: !!here.away, seen_at: ago(0) });
+      for (const x of trail) {
+        if (db.activity.some((a) => a.person === me.id && a.k === x.k)) continue;
+        db.activity.push({ id: id(), person: me.id, promo: me.promo, k: x.k, screen: x.s, ref: x.r, note: x.n, secs: x.t, at: ago(x.ago) });
+      }
+    }
+    return send(res, 204, null);
+  }
 
   const table = path.slice('/rest/v1/'.length).split('?')[0];
   if (!db[table]) return send(res, 404, { message: `relation ${table} does not exist` });

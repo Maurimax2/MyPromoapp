@@ -5237,6 +5237,33 @@ a.card:active, button.card:active { transform: scale(.985); }
 .act-day i { width: 100%; max-width: 22px; border-radius: 6px 6px 3px 3px; background: var(--olive-light); min-height: 3px; }
 .act-day em { font-style: normal; font-size: 10.5px; font-weight: 600; color: var(--ink-2); }
 .act-day small { font-size: 9.5px; color: var(--ink-3); }
+.act-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.act-chips button { min-height: 44px; padding: 0 14px; border-radius: 14px; background: var(--surface); font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.act-chips b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.act-chips button[data-on='true'] { background: var(--olive); color: #fff; }
+.act-chips button[data-on='true'] b { color: #fff; }
+.act-seg button { min-width: 64px; }
+.act-list { gap: 0; padding-block: 4px; }
+.act-list > .admin-card-b { padding-block: 10px; }
+.act-p + .act-p { border-top: 1px solid var(--line-soft); }
+.act-p > button { width: 100%; min-height: 60px; padding: 11px 0; display: flex; flex-direction: column; gap: 3px; text-align: start; }
+.act-p-n { display: flex; align-items: center; gap: 7px; width: 100%; }
+.act-p-n b { font-size: 14.5px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.act-p-n i { font-style: normal; font-size: 10.5px; font-weight: 600; color: var(--ink-3); flex-shrink: 0; }
+.act-p-n s { margin-inline-start: auto; flex-shrink: 0; text-decoration: none; font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.act-p-w { display: flex; flex-wrap: wrap; column-gap: 7px; align-items: baseline; min-width: 0; text-align: start; font-size: 13px; line-height: 1.6; }
+.act-p-w em { font-style: normal; color: var(--olive); font-weight: 600; }
+.act-p-w bdi { color: var(--ink); overflow-wrap: anywhere; }
+.act-p-w small { font-size: 11.5px; color: var(--ink-3); }
+.act-row-top .act-p-w { font-weight: 400; color: var(--ink); }
+.act-row-top .act-n { flex-shrink: 0; font-size: 12px; font-weight: 500; color: var(--ink-3); margin-inline-start: 10px; }
+.act-n b { color: var(--olive); font-size: 15px; font-weight: 700; }
+.act-week { padding: 2px 0 14px; font-size: 13px; }
+.act-week p { color: var(--ink-3); }
+.act-week h4 { display: flex; gap: 6px; margin: 10px 0 4px; font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.act-step { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; align-items: baseline; padding: 5px 0; }
+.act-step time, .act-step s { text-decoration: none; font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.act-more { min-height: 44px; font-size: 13px; font-weight: 600; color: var(--olive); }
 .act-plat { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); }
 .act-plat b { color: var(--ink); font-weight: 700; }
 .act-note { font-size: 11.5px; color: var(--ink-3); line-height: 1.8; padding: 4px 4px 20px; }

@@ -1,7 +1,10 @@
 // «I am here, on this screen.» — sent by the phone every four minutes while the
 // app is in front of somebody, and once when it is opened.
 //
-//   POST { path, opened?, platform? }  →  { waiting }
+//   POST { path, opened?, platform?, trail? }  →  { waiting }
+//
+// `trail` says the phone writes what it is doing to the database itself
+// (lib/trail.js), so the screen is left to it: this one would only be staler.
 //
 // It answers with the number of duels waiting on you, for the bottom bar. The
 // bar used to ask for that itself, on its own call, right beside this one —
@@ -47,7 +50,9 @@ export async function POST(request) {
 
   const opens = (had?.opens || 0) + (b.opened ? 1 : 0);
   if (had) {
-    await db.from('presence').update({ promo: me.promo || null, screen, platform, seen_at: now, opens }).eq('person', me.id);
+    await db.from('presence').update({
+      promo: me.promo || null, platform, seen_at: now, opens, ...(b.trail === true ? { away: false } : { screen }),
+    }).eq('person', me.id);
   } else {
     const { error: made } = await db.from('presence')
       .insert({ person: me.id, promo: me.promo || null, screen, platform, seen_at: now, first_seen: now, opens });

@@ -725,6 +725,15 @@ missing from both sources, and is not faked:
   the panel says so rather than showing a low number as the whole history.
 - **Screens are named from the address in one file** (`lib/activity.js`). A
   screen nobody listed is «أخرى», not dropped.
+- **What a student is doing is written by the phone straight to the database**
+  (owner, 2026-12-30: «it is not saying what specific things they are doing»):
+  `lib/trail.js` → `saw()` in `supabase/activity-detail.sql`, one row per stay in
+  `activity` (kept 60 days), never through Vercel. The heartbeat alone said
+  «الرئيسية» for half of everybody, because it spoke 2.5 s after opening. A new
+  study screen gets its ref in `placeOf` and its title in
+  `lib/activity-names.js`; the 3D says its chapter through `MyPromoTrain.at`.
+- **A chat, a profile, friends and a study room are recorded as a screen only**,
+  never with whom. `/privacy` says what is kept: change both together.
 - Both tables have row-level security on and no policy: only the server's
   service key reads or writes them, and only an admin sees the numbers.
 

@@ -10,6 +10,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useBack } from '@/components/BackButton';
+import { trailNote } from '@/lib/trail';
 import { setTheme, themeNow } from '@/components/ThemeToggle';
 
 const dayKey = () => new Date().toISOString().slice(0, 10);
@@ -45,6 +46,8 @@ export default function Anatomy3D({ first, all, chapter = null, me, pro, gives }
         window.history.replaceState(null, '', `/anatomie/3d/${s.id}`);
         setSubject(s);
       },
+      // The chapter or the round of questions that is open, for النشاط.
+      at: trailNote,
       // In the phone's browser, like every «اشترك».
       subscribe: () => {
         const a = document.createElement('a');

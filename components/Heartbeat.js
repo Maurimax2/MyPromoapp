@@ -9,6 +9,9 @@
 // call is CPU (owner, 2026-10-30: no Pro). Four minutes, never twice within
 // one, and the screen it reports is wherever the student is at that moment.
 //
+// What they are doing between two of these — each lecture, each set of questions
+// — is lib/trail.js, which writes to the database without asking Vercel.
+//
 // Mounted once in the root layout. Draws nothing, and does nothing while the
 // app is in the background: a phone in a pocket is not «online». It never asks
 // anything of the student and never shows an error — being counted is worth
@@ -16,6 +19,7 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import { trailAt, trailHide, trailShow, trailStop, trailWorks } from '@/lib/trail';
 
 /** The event the duel count travels on, from here to the bottom bar. */
 export const WAITING = 'mypromo:waiting';
@@ -40,6 +44,8 @@ export default function Heartbeat() {
   const here = useRef(path);
   here.current = path;
 
+  useEffect(() => { if (outside) trailStop(); else trailAt(path); }, [path, outside]);
+
   useEffect(() => {
     if (outside) return undefined;
 
@@ -56,7 +62,7 @@ export default function Heartbeat() {
       fetch('/api/me/ping', {
         method: 'POST', keepalive: true,
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ path: here.current, opened, platform: platform() }),
+        body: JSON.stringify({ path: here.current, opened, platform: platform(), trail: trailWorks() }),
       })
         .then((r) => (r.status === 200 ? r.json() : null))
         .then((d) => {
@@ -70,9 +76,12 @@ export default function Heartbeat() {
     // `here` carries the screen, and the next ping reports it.
     const first = setTimeout(ping, 2500);
     const timer = setInterval(ping, EVERY);
-    const back = () => { if (document.visibilityState === 'visible') ping(); };
+    const back = () => {
+      if (document.visibilityState === 'visible') { trailShow(); ping(); } else trailHide();
+    };
+    window.addEventListener('pagehide', trailHide);
     document.addEventListener('visibilitychange', back);
-    return () => { clearTimeout(first); clearInterval(timer); document.removeEventListener('visibilitychange', back); };
+    return () => { clearTimeout(first); clearInterval(timer); document.removeEventListener('visibilitychange', back); window.removeEventListener('pagehide', trailHide); };
   }, [outside]);
 
   return null;
