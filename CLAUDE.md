@@ -667,8 +667,9 @@ missing from both sources, and is not faked:
   (`subjects`/`go` in `MyPromoTrain`). Never one of them as a small chip.
 - **The 3D subjects are pages of their own** in `public/anatomie3d/<id>/`, framed
   by `app/anatomie/3d/[sujet]`, which hands them `window.MyPromoTrain` (theme,
-  back, Pro, price, subscribe, load, save). The 3D is free; the training is 10
-  questions, then 3 a day, without Pro. Counted on the phone, per account: it
+  back, Pro, price, subscribe, load, save). The 3D is free; the training is
+  3 questions a day without Pro (owner, 2026-12-30; it was 10, then 3 a day), one
+  count for all the subjects. Counted on the phone, per account: it
   can be got round, and progress does not follow to a new phone.
 - Their files are kept a month by the phone: **a changed model needs a new file
   name**. Content not yet reviewed by a professor.

@@ -29,7 +29,8 @@ export default function Anatomy3D({ first, all, chapter = null, me, pro, gives }
       premium: pro,
       // Opened from a lecture: straight at its chapter, not at the list.
       chapter,
-      free: [10, 3],
+      // Without Pro: none to begin with, three a day (owner, 2026-12-30).
+      free: [0, 3],
       // What the small Pro window lists; the price is on /pro.
       gives,
       get theme() { return themeNow(); },
@@ -53,10 +54,13 @@ export default function Anatomy3D({ first, all, chapter = null, me, pro, gives }
       load: (key) => {
         const o = JSON.parse(localStorage.getItem(at(key)) || 'null');
         answered = count(o);
-        return o;
+        // One count of free questions for every subject, not three in each.
+        const fq = JSON.parse(localStorage.getItem(at('mp-ana-free')) || 'null');
+        return fq ? { c: {}, ...o, fq } : o;
       },
       save: (key, o) => {
         localStorage.setItem(at(key), JSON.stringify(o));
+        if (o?.fq) localStorage.setItem(at('mp-ana-free'), JSON.stringify(o.fq));
         const n = count(o);
         if (answered !== null && n <= answered) return;
         answered = n;

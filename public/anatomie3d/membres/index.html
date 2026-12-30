@@ -3970,8 +3970,8 @@ async function end(title,R,L,o){const ok=R.filter(r=>r[1]).length,bad=R.filter(r
  await wait(r=>{const f=E_('div','foot');if(!paid()){const n=left_();f.append(n?B(`Continuer, encore ${n} ${n>1?'gratuites':'gratuite'}`,()=>r('more'),'cta go'):proB('Continuer',()=>offer(TN.rg,1),'cta go'))}else if(bad.length)f.append(B('Refaire mes erreurs',()=>r('bad'),'cta go'),B('10 autres questions',()=>r('more'),'cta wt'));else f.append(B('10 autres questions',()=>r('more'),'cta go'));P.append(f)}).then(async a=>{if(!left_())return offer(TN.rg);if(a==='bad')return round(title,L,{exam:0,list:bad});return round(title,L,{exam:0,n:10})})}
 // ---- free and paid. MyPromo decides: window.MyPromoTrain={premium:true|false,subscribe(),load(),save()}
 const paid=()=>window.MyPromoTrain?window.MyPromoTrain.premium!==false:!!TN.st.pv;
-// free: 10 questions to begin with, then 3 every day. MyPromo can change it with MyPromoTrain.free=[10,3]
-const FRN=()=>window.MyPromoTrain?.free||[10,3],left_=()=>{if(paid())return 1e9;const [a,b]=FRN(),f=TN.st.fq||={n:0,d:0,k:0};return f.n<a?a-f.n:f.d===today()?Math.max(0,b-f.k):b};
+// free: 3 questions a day, none extra to begin with. MyPromo can change it with MyPromoTrain.free=[to begin with, a day]
+const FRN=()=>window.MyPromoTrain?.free||[0,3],left_=()=>{if(paid())return 1e9;const [a,b]=FRN(),f=TN.st.fq||={n:0,d:0,k:0};return f.n<a?a-f.n:f.d===today()?Math.max(0,b-f.k):b};
 function use1(){if(paid())return;left_();const f=TN.st.fq,[a,b]=FRN(),t=today();if(f.n<a){if(++f.n>=a){f.d=t;f.k=b}}else{if(f.d!==t){f.d=t;f.k=0}f.k++}}
 const nf=n=>n.toLocaleString('fr-FR').replace(/\u202f/g,'\u00a0'),WHERE={Membres:'sur les membres','Tête et cou':'sur la tête et le cou',Neuroanatomie:'en neuroanatomie'}[HD_T[1]]||'';
 const FREE=(()=>{let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647,o=[],c=new Set();const A=Q.map(q=>[R(),q]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).filter(q=>!q.c||q.c.v.length>3);for(const k of ['nom','fcqc','mvqt','fcqc','touche','mvqt','fcqc','nom','fcqc','mvqt']){const L=A.filter(q=>k.includes(q.k)&&!o.includes(q)),q=L.find(q=>!c.has(q.rg)&&!c.has(q.cat+k))||L.find(q=>!c.has(q.rg))||L[0];if(q){o.push(q);c.add(q.rg);c.add(q.cat+k)}}const F=FIRST.map(i=>QI.get(i)).filter(Boolean);return F.concat(o.filter(q=>!F.includes(q))).slice(0,10)})();
@@ -3994,7 +3994,7 @@ function offer(rg,stay){if(TN.on&&!stay)TN.ret?toView():home();$('pw')?.remove()
 const tile_=(r,s,f,lock)=>{const b=hueOn(btn('tile',null,f),r),g=E_('div','g');g.append(E_('b','',r),E_('s','',s.k?`${s.k} sur ${s.n}`:`${s.n} questions`));if(s.k)g.append(bar(Math.max(s.k,s.n*.03),s.n));b.append(picOf(r)||'',g);if(lock)b.append(E_('i','lc','Pro'));return b};
 // ---- home: choose a chapter, then start
 const bar=(k,n)=>{const i=E_('i','br');const j=E_('i');j.style.width=(n?k/n*100:0)+'%';i.append(j);return i};
-const free1=pre=>{const L=(TN.st.fq?.n||0)<FRN()[0]?FREE.filter(q=>!TN.st.q[q.id]&&!pre?.some(p=>p[0]===q)):[];TN.ret=0;TN.rg=null;TN.enter();round(pre?'Défi du jour':'S’entraîner',Q,{pre,list:L.length>3?L:null})};
+const free1=pre=>{const L=paid()?[]:FREE.filter(q=>!TN.st.q[q.id]&&!pre?.some(p=>p[0]===q));TN.ret=0;TN.rg=null;TN.enter();round(pre?'Défi du jour':'S’entraîner',Q,{pre,list:L.length>3?L:null})};
 // ---- the challenge of the day: the first question is already on the page
 const dfI=()=>today()%DEFI.length,dfOn=()=>TN.st.df!==today()&&left_()>0&&QI.has(DEFI[dfI()][0]);
 const dfPic=()=>{const n=dfI(),d=DEFI[n],p=E_('div','dfp'),b=E_('i',/^n/.test(d[0])?'pin':'pin sm',/^n/.test(d[0])?'?':'');p.style.backgroundPosition=`0 ${DEFI.length>1?n/(DEFI.length-1)*100:0}%`;p.style.backgroundSize=`100% ${DEFI.length*100}%`;b.style.left=d[5][0]+'%';b.style.top=d[5][1]+'%';p.append(b);return p};
@@ -4037,7 +4037,7 @@ async function quick(L){L=L.filter(Boolean).slice(0,5);if(!L.length)return;if(!l
  document.body.classList.add('tn','qk');document.body.classList.remove('full');SAW.clear();let run=0;
  try{for(let i=0;i<L.length;i++){const q=L[i];hueOn(document.body,q.rg);let ok=null;try{ok=await ASK[q.k](q,false)}catch(e){if(e===QUIT)throw e;console.warn('q',q.id,e)}if(ok==null)continue;rec(q,!!ok);const t=today();if(!TN.st.days.includes(t))TN.st.days.push(t);keep();run=ok?run+1:0;if(ok){try{navigator.vibrate?.(12)}catch{}if(run===3||run===5)cheer(`${run} de suite`)}
    const lf=left_(),more=lf&&i+1<L.length;P.querySelector('.q')?.classList.add('tight');{const e=P.querySelector('.qkh>s');if(e)e.textContent=freeT(lf)}
-   const a=await wait(res=>{const f=E_('div','foot duo');f.append(B('Reprendre',()=>res(''),'cta wt'),more?B('Encore une',()=>res('m'),'cta'):lf?B('10 questions',()=>res('r'),'cta'):proB('Encore une',()=>offer(TN.rg,1),'cta'));P.append(f)});
+   const a=await wait(res=>{const f=E_('div','foot duo');f.append(B('Reprendre',()=>res(''),'cta wt'),more?B('Encore une',()=>res('m'),'cta'):lf?B(paid()||lf>9?'10 questions':`${lf} question${lf>1?'s':''}`,()=>res('r'),'cta'):proB('Encore une',()=>offer(TN.rg,1),'cta'));P.append(f)});
    if(a==='m')continue;if(a==='r'){TN.enter();if(paid()&&TN.rg)return round(TN.rg,Q.filter(q=>q.rg===TN.rg));return round('S’entraîner',TN.rg?Q.filter(q=>q.rg===TN.rg):Q)}return back()}back()}catch(e){if(e!==QUIT){console.error(e);back()}}}
 // a small word at the foot of the figure once a few structures were read. Left alone it goes away, and waits longer before the next one
 TN.nudge=()=>{if(TN.on||PLT.el||Date.now()-PLT.last<4e4||!mesh)return false;const lf=left_();if(!lf){if(TN.st.po===today()||SAW.size<6)return false;TN.st.po=today();keep();pill('Tu les retiens ?','Pro',()=>quick([Q[0]]));return true}
