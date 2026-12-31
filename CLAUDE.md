@@ -1385,3 +1385,16 @@ missing from both sources, and is not faked:
   tissue needs, `prep` compiles beside the page, `trim` gives back the memory
   of chapters left behind, and a lost graphics context comes back by itself.
   A new kind of material goes through `prep` too.
+
+## Zooming the 3D (2026-12-31)
+
+- **The names lie over the canvas**, so a finger or a wheel that lands on one
+  never reaches it. A finger is handed to the canvas and *captured* by it: one
+  whose lift was missed stayed counted, and every later drag was half a pinch
+  that turned nothing. The wheel is read on the whole stage, and Ctrl+wheel (a
+  laptop's pinch) never zooms the browser's page.
+- **The canvas is not resized at each pause.** It goes back to full sharpness
+  0.9 s after the last movement; each resize gives back and asks again for all
+  its memory. A frame that was not drawn is not a slow frame (`pace`).
+- A big screen is drawn at 2.8 million points at most; graphics lost once are
+  drawn lighter for the session.
